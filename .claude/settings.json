@@ -1,0 +1,10 @@
+{
+  "extraKnownMarketplaces": {
+    "sentinel-core": {
+      "source": { "source": "github", "repo": "GrahamPilk/sentinel-core" }
+    }
+  },
+  "enabledPlugins": {
+    "sentinel@sentinel-core": true
+  }
+}
