@@ -1,0 +1,48 @@
+# Dependencies
+node_modules/
+
+# Expo
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+
+# Generated native folders (Continuous Native Generation)
+apps/mobile/ios/
+apps/mobile/android/
+
+# Signing material and credentials: never commit
+*.jks
+*.p8
+*.p12
+*.key
+*.pem
+*.mobileprovision
+*.keystore
+google-services.json
+GoogleService-Info.plist
+
+# Environment files: only .env.example is committed
+.env
+.env.*
+!.env.example
+
+# Metro
+.metro-health-check*
+
+# Test output
+coverage/
+
+# Logs
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+
+# TypeScript
+*.tsbuildinfo
+
+# OS and editors
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json

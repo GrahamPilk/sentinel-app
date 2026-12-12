@@ -1,0 +1,18 @@
+# Gitleaks config: the default ruleset plus Sentinel-specific rules.
+# Do not add allowlist entries to silence a real finding. Rotate the secret instead.
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "supabase-service-role-key"
+description = "Supabase service role key assigned in code or config"
+regex = '''(?i)service[_-]?role[_-]?key['"]?\s*[:=]\s*['"]?eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}'''
+keywords = ["service_role", "service-role", "servicerole"]
+
+[[rules]]
+id = "supabase-secret-key"
+description = "Supabase secret API key"
+regex = '''sb_secret_[A-Za-z0-9_-]{20,}'''
+keywords = ["sb_secret_"]
+

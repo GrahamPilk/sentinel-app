@@ -1,0 +1,64 @@
+import { ThemeProvider as NavigationThemeProvider, DarkTheme, Stack } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+
+import { colors, useSentinelFonts } from '@/design-system';
+import { SessionProvider, useSession } from '@/lib/auth';
+import { QueryProvider } from '@/lib/query';
+
+const navigationTheme = {
+  ...DarkTheme,
+  colors: {
+    ...DarkTheme.colors,
+    primary: colors.nyx,
+    background: colors.bg,
+    card: colors.panel,
+    text: colors.fg,
+    border: colors.line,
+    notification: colors.nyx,
+  },
+};
+
+export default function RootLayout() {
+  const fontsReady = useSentinelFonts();
+  // The native splash stays up until the first frame, so waiting here avoids a font flash.
+  if (!fontsReady) return null;
+  return (
+    <QueryProvider>
+      <SessionProvider>
+        <Navigation />
+      </SessionProvider>
+    </QueryProvider>
+  );
+}
+
+function Navigation() {
+  const { userId, isLoading } = useSession();
+  // Hold the first frame until the stored session is read, so sign-in never flashes past.
+  if (isLoading) return null;
+  const signedIn = userId !== null;
+
+  return (
+    <NavigationThemeProvider value={navigationTheme}>
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}>
+        <Stack.Protected guard={signedIn}>
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen
+            name="nyx/[id]"
+            options={{
+              headerShown: true,
+              title: '',
+              headerBackTitle: 'Code',
+              headerShadowVisible: false,
+              headerStyle: { backgroundColor: colors.bg },
+              headerTintColor: colors.fg,
+            }}
+          />
+        </Stack.Protected>
+        <Stack.Protected guard={!signedIn}>
+          <Stack.Screen name="(auth)" />
+        </Stack.Protected>
+      </Stack>
+      <StatusBar style="light" />
+    </NavigationThemeProvider>
+  );
+}

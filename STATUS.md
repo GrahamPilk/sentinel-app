@@ -1,10 +1,10 @@
 ---
 product: Sentinel App
-phase: 0, not started
-state: paused
-next: Scope the app (tabs, Life Dashboard, Code tab) once Sentinel Code is further along
+phase: 1, v1 build
+state: building
+next: Graham tries v1 in Expo Go, then Sentinel Code starts writing public.devices so PCs show up
 blocked_on: none
-updated: 2026-11-27
+updated: 2026-12-12
 ---
 
 ## Shipped
@@ -13,8 +13,13 @@ updated: 2026-11-27
 
 ## In progress
 
-- None
+- v1: Expo app with Apple, Google and email sign-in on the Sentinel Account; tabs Today (Life Dashboard v0 with Nyx's line), Code, Lift, Peppers, You; tab picker; delete account (ADR 0001 to 0003)
+
+## Not started
+
+- v1.1: live agent runs from Sentinel Code (needs a `code_events` table, a production migration)
+- App Store listing and first TestFlight build (docs/release)
 
 ## Decisions waiting on Graham
 
-1. When to start scoping the app
+1. Create the App Store Connect app (bundle ID `com.grahampilk.sentinel`) and the EAS project when ready to ship

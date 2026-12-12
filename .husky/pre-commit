@@ -1,0 +1,8 @@
+npx lint-staged
+
+# Block staged secrets before they leave this machine. CI runs the same scan on every PR.
+if command -v gitleaks >/dev/null 2>&1; then
+  gitleaks git --pre-commit --staged --config .gitleaks.toml --redact
+else
+  echo "warning: gitleaks is not installed, so staged files were not scanned for secrets (brew or winget install gitleaks)" >&2
+fi
