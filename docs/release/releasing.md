@@ -9,12 +9,13 @@ Built and submitted in the cloud with EAS, so no Mac is needed. Run every comman
 1. **Expo project.** `npx eas-cli@latest login`, then `npx eas-cli@latest init`. It writes `extra.eas.projectId` and `owner` into `app.json`. Commit that (it's not a secret).
 2. **Environment variables.** Expo dashboard > Project > Environment variables, in `development`, `preview` and `production`:
 
-   | Name                            | Value                                       |
-   | ------------------------------- | ------------------------------------------- |
-   | `EXPO_PUBLIC_SUPABASE_URL`      | The Sentinel_main URL (same as Talos)       |
-   | `EXPO_PUBLIC_SUPABASE_ANON_KEY` | Sentinel_main's anon (publishable) key      |
-   | `EXPO_PUBLIC_PRIVACY_URL`       | The privacy policy page on sentinelcode.dev |
-   | `EXPO_PUBLIC_SUPPORT_URL`       | The support page or a `mailto:` link        |
+   | Name                               | Value                                       |
+   | ---------------------------------- | ------------------------------------------- |
+   | `EXPO_PUBLIC_SUPABASE_URL`         | The Sentinel_main URL (same as Talos)       |
+   | `EXPO_PUBLIC_SUPABASE_ANON_KEY`    | Sentinel_main's anon (publishable) key      |
+   | `EXPO_PUBLIC_PRIVACY_URL`          | The privacy policy page on sentinelcode.dev |
+   | `EXPO_PUBLIC_SUPPORT_URL`          | The support page or a `mailto:` link        |
+   | `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID` | Google Cloud iOS OAuth client (Calendar)    |
 
    Never add the service role key. A `preview` or `production` build missing these stops early with their names (`assertBuildEnv` in `app.config.ts`).
 
