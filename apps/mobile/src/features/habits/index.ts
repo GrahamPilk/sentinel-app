@@ -1,4 +1,6 @@
 export { HabitRow } from './components/HabitRow';
-export { isDoneOn, streak, todayProgress, type Habit } from './logic/habits';
+export { AUTO_LABEL, isDoneOn, streak, todayProgress, type Habit } from './logic/habits';
+export { useHabitAutoSync } from './hooks/useHabitAutoSync';
+export { HabitDetailScreen } from './screens/HabitDetailScreen';
 export { HabitsScreen } from './screens/HabitsScreen';
 export { useHabitsStore } from './store/habitsStore';

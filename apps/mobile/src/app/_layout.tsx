@@ -69,6 +69,7 @@ function Navigation() {
           <Stack.Screen name="w/[kind]" options={sheet} />
           <Stack.Screen name="add-widget" options={sheet} />
           <Stack.Screen name="add-tab" options={sheet} />
+          <Stack.Screen name="habit/[id]" options={sheet} />
           <Stack.Screen
             name="nyx/[id]"
             options={{

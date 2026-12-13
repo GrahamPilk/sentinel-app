@@ -6,11 +6,12 @@ import { isNotConnectedError } from '@/lib/supabase';
 import { fetchRecentEntries } from '../api/peppersApi';
 import { summarizePeppers } from '../logic/peppers';
 
-export function usePeppers() {
+export function usePeppers({ enabled = true }: { enabled?: boolean } = {}) {
   const userId = useUserId();
   const query = useQuery({
     queryKey: ['peppers', 'entries', userId],
     queryFn: () => fetchRecentEntries(userId),
+    enabled,
     retry: (count, error) => !isNotConnectedError(error) && count < 1,
   });
   return {

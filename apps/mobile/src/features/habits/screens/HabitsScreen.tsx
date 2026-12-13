@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
 
@@ -44,7 +45,7 @@ export function HabitsScreen() {
         {habits.length === 0 ? (
           <EmptyState
             title="No habits yet"
-            body="Add one and tap today's square when it's done. Nyx notices streaks."
+            body="Add one and tap today's square when it's done. Tap a name for its heatmap and auto-complete."
           />
         ) : (
           habits.map((habit) => (
@@ -54,6 +55,7 @@ export function HabitsScreen() {
               days={7}
               onToggle={(date) => toggle(habit.id, date)}
               onRemove={() => remove(habit.id)}
+              onOpen={() => router.push({ pathname: '/habit/[id]', params: { id: habit.id } })}
             />
           ))
         )}

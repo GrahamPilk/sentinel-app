@@ -2,7 +2,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { colors, Icon, PressableScale, radii, spacing, Text } from '@/design-system';
 
-import { isDoneOn, lastDays, streak, type Habit } from '../logic/habits';
+import { AUTO_LABEL, isDoneOn, lastDays, streak, type Habit } from '../logic/habits';
 
 const WEEKDAY = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 
@@ -10,24 +10,36 @@ type HabitRowProps = {
   habit: Habit;
   onToggle: (date: Date) => void;
   onRemove?: () => void;
+  /** Tapping the name opens the habit's heatmap. */
+  onOpen?: () => void;
   /** Days shown, today last. */
   days?: number;
 };
 
 /** A habit with its last few days as tappable squares; today is the big one on the right. */
-export function HabitRow({ habit, onToggle, onRemove, days = 7 }: HabitRowProps) {
+export function HabitRow({ habit, onToggle, onRemove, onOpen, days = 7 }: HabitRowProps) {
   const today = new Date();
   const run = streak(habit, today);
   return (
     <View style={styles.row}>
-      <View style={styles.name}>
+      <PressableScale
+        containerStyle={styles.name}
+        accessibilityRole="button"
+        accessibilityLabel={`${habit.name}, ${run} day streak`}
+        accessibilityHint="Opens its heatmap"
+        onPress={onOpen}
+        disabled={!onOpen}
+        scaleTo={0.98}
+        style={styles.nameInner}
+      >
         <Text variant="bodyStrong" numberOfLines={1}>
           {habit.name}
         </Text>
-        <Text variant="caption" tone={run > 0 ? 'success' : 'faint'}>
+        <Text variant="caption" tone={run > 0 ? 'success' : 'faint'} numberOfLines={1}>
           {run > 0 ? `${run} day streak` : 'No streak yet'}
+          {habit.auto ? ` · auto: ${AUTO_LABEL[habit.auto]}` : ''}
         </Text>
-      </View>
+      </PressableScale>
       <View style={styles.days}>
         {lastDays(days, today).map((date, index) => {
           const done = isDoneOn(habit, date);
@@ -69,7 +81,8 @@ export function HabitRow({ habit, onToggle, onRemove, days = 7 }: HabitRowProps)
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.sm },
-  name: { flex: 1, gap: 2 },
+  name: { flex: 1 },
+  nameInner: { gap: 2 },
   days: { flexDirection: 'row', gap: 4, alignItems: 'center' },
   day: {
     width: 20,
