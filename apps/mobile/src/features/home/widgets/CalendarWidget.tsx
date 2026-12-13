@@ -17,7 +17,7 @@ export function CalendarWidget({ size }: WidgetProps) {
   const access = useCalendarAccess();
   const events = useUpcomingEvents(3);
   if (access.data !== 'granted')
-    return <Hint title="Your calendar" body="Tap to connect. Google works too." />;
+    return <Hint title="Your calendar" body="Tap to connect Google Calendar." />;
   const next = (events.data ?? []).slice(0, COUNT[size]);
   if (next.length === 0)
     return <Hint title="Nothing coming up" body="Next three days are clear." />;

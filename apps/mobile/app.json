@@ -64,7 +64,8 @@
           "microphonePermission": "Sentinel uses the microphone when you talk to Nyx.",
           "speechRecognitionPermission": "Sentinel turns what you say to Nyx into text on your iPhone."
         }
-      ]
+      ],
+      "expo-secure-store"
     ],
     "experiments": {
       "typedRoutes": true

@@ -1,1 +1,6 @@
-export { defaultTempUnit, usePreferences, type TempUnit } from './preferencesStore';
+export {
+  defaultTempUnit,
+  usePreferences,
+  type CalendarSource,
+  type TempUnit,
+} from './preferencesStore';

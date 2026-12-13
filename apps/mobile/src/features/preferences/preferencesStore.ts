@@ -4,6 +4,9 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 
 export type TempUnit = 'F' | 'C';
 
+/** Where Calendar reads from: Google directly, or the iPhone's own calendars. */
+export type CalendarSource = 'google' | 'apple';
+
 /** Fahrenheit in the US and a few others, Celsius everywhere else. */
 export function defaultTempUnit(locale: string): TempUnit {
   const region = locale.split(/[-_]/)[1]?.toUpperCase();
@@ -13,6 +16,8 @@ export function defaultTempUnit(locale: string): TempUnit {
 type PreferencesState = {
   tempUnit: TempUnit;
   setTempUnit: (unit: TempUnit) => void;
+  calendarSource: CalendarSource;
+  setCalendarSource: (source: CalendarSource) => void;
 };
 
 export const usePreferences = create<PreferencesState>()(
@@ -20,6 +25,8 @@ export const usePreferences = create<PreferencesState>()(
     (set) => ({
       tempUnit: defaultTempUnit(Intl.DateTimeFormat().resolvedOptions().locale),
       setTempUnit: (tempUnit) => set({ tempUnit }),
+      calendarSource: 'google',
+      setCalendarSource: (calendarSource) => set({ calendarSource }),
     }),
     { name: 'sentinel.preferences', storage: createJSONStorage(() => AsyncStorage) },
   ),

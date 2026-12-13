@@ -11,10 +11,11 @@ import {
   Text,
   Toggle,
 } from '@/design-system';
+import { useCalendarAccess, useDisconnectGoogle } from '@/features/calendar';
 import { hasNyxSync, planLabel, usePlan } from '@/features/code';
 import { useHomeStore } from '@/features/home';
 import { useNyxStore } from '@/features/nyx';
-import { usePreferences, type TempUnit } from '@/features/preferences';
+import { usePreferences, type CalendarSource, type TempUnit } from '@/features/preferences';
 import { useDockStore } from '@/features/tabs';
 import { useSession } from '@/lib/auth';
 
@@ -31,6 +32,10 @@ export function SettingsScreen() {
   const deleteAccount = useDeleteAccount();
   const tempUnit = usePreferences((s) => s.tempUnit);
   const setTempUnit = usePreferences((s) => s.setTempUnit);
+  const calendarSource = usePreferences((s) => s.calendarSource);
+  const setCalendarSource = usePreferences((s) => s.setCalendarSource);
+  const calendarAccess = useCalendarAccess();
+  const disconnectGoogle = useDisconnectGoogle();
   const speakInChat = useNyxStore((s) => s.speakInChat);
   const setSpeakInChat = useNyxStore((s) => s.setSpeakInChat);
   const clearNyx = useNyxStore((s) => s.clear);
@@ -126,6 +131,36 @@ export function SettingsScreen() {
           subtitle={messageCount ? `${messageCount} messages on this phone` : 'Nothing to clear'}
           onPress={messageCount ? confirmClearNyx : undefined}
         />
+      </Card>
+
+      <Card
+        label="Calendar"
+        right={
+          <SegmentedControl<CalendarSource>
+            segments={[
+              { value: 'google', label: 'Google' },
+              { value: 'apple', label: 'iPhone' },
+            ]}
+            value={calendarSource}
+            onChange={setCalendarSource}
+          />
+        }
+      >
+        <Text variant="footnote" tone="secondary">
+          {calendarSource === 'google'
+            ? calendarAccess.data === 'granted'
+              ? 'Reading Google Calendar, read-only.'
+              : 'Connect Google from the Calendar tab or widget.'
+            : 'Reading the calendars on this iPhone.'}
+        </Text>
+        {calendarSource === 'google' && calendarAccess.data === 'granted' ? (
+          <Button
+            label="Disconnect Google"
+            variant="secondary"
+            loading={disconnectGoogle.isPending}
+            onPress={() => disconnectGoogle.mutate()}
+          />
+        ) : null}
       </Card>
 
       <Card
