@@ -1,7 +1,7 @@
 import type { IconName, Span } from '@/design-system';
 
 export type WidgetKind =
-  'nyx' | 'tasks' | 'habits' | 'weather' | 'calendar' | 'code' | 'lift' | 'peppers';
+  'nyx' | 'tasks' | 'habits' | 'weather' | 'calendar' | 'code' | 'lift' | 'peppers' | 'money';
 
 /** strip = a slim full-width line, like Nyx's. */
 export type WidgetSize = 'strip' | 'small' | 'wide' | 'large';
@@ -22,6 +22,8 @@ export type WidgetInfo = {
   /** Sizes it can take, smallest first. */
   sizes: readonly WidgetSize[];
   product?: 'code' | 'lift' | 'peppers';
+  /** Only offered while Money mode is on in Settings. */
+  moneyMode?: boolean;
 };
 
 export const WIDGETS: readonly WidgetInfo[] = [
@@ -83,6 +85,14 @@ export const WIDGETS: readonly WidgetInfo[] = [
     icon: 'pills',
     sizes: ['small', 'wide'],
     product: 'peppers',
+  },
+  {
+    kind: 'money',
+    title: 'Goals',
+    description: 'Money goals by project.',
+    icon: 'dollarsign.circle',
+    sizes: ['small', 'wide', 'large'],
+    moneyMode: true,
   },
 ];
 

@@ -1,6 +1,7 @@
 import type { WidgetKind } from '../logic/widgets';
 import { CalendarWidget } from './CalendarWidget';
 import { HabitsWidget } from './HabitsWidget';
+import { MoneyWidget } from './MoneyWidget';
 import { NyxWidget } from './NyxWidget';
 import { CodeWidget, LiftWidget, PeppersWidget } from './ProductWidgets';
 import { TasksWidget } from './TasksWidget';
@@ -16,6 +17,7 @@ const BODIES: Record<WidgetKind, (props: WidgetProps) => React.ReactNode> = {
   code: CodeWidget,
   lift: LiftWidget,
   peppers: PeppersWidget,
+  money: MoneyWidget,
 };
 
 export function WidgetBody({ kind, ...props }: WidgetProps & { kind: WidgetKind }) {

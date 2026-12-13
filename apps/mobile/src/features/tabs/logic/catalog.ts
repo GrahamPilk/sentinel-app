@@ -1,7 +1,16 @@
 import type { IconName } from '@/design-system';
 
 export type TabId =
-  'today' | 'settings' | 'code' | 'lift' | 'peppers' | 'tasks' | 'habits' | 'calendar' | 'weather';
+  | 'today'
+  | 'settings'
+  | 'code'
+  | 'lift'
+  | 'peppers'
+  | 'tasks'
+  | 'habits'
+  | 'calendar'
+  | 'weather'
+  | 'money';
 
 export type TabInfo = {
   id: TabId;
@@ -16,6 +25,8 @@ export type TabInfo = {
   fixed?: boolean;
   /** Reads a product's data, which may not be connected yet. */
   product?: 'code' | 'lift' | 'peppers';
+  /** Only offered while Money mode is on in Settings. */
+  moneyMode?: boolean;
 };
 
 export const TABS: readonly TabInfo[] = [
@@ -86,6 +97,15 @@ export const TABS: readonly TabInfo[] = [
     icon: 'pills',
     route: 'peppers',
     product: 'peppers',
+  },
+  {
+    id: 'money',
+    label: 'Goals',
+    name: 'Money goals',
+    description: 'Savings goals by project.',
+    icon: 'dollarsign.circle',
+    route: 'money',
+    moneyMode: true,
   },
   {
     id: 'settings',

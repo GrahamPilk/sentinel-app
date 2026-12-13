@@ -3,6 +3,8 @@ import { StyleSheet, View } from 'react-native';
 
 import { Card, colors, Icon, ListRow, radii, Screen, Text } from '@/design-system';
 
+import { usePreferences } from '@/features/preferences';
+
 import { useProductConnections } from '../hooks/useProductConnections';
 import { MAX_DOCK, TABS } from '../logic/catalog';
 import { useDockStore } from '../store/dockStore';
@@ -11,7 +13,10 @@ export function AddTabScreen() {
   /** Products whose data isn't reachable yet can't be added. */
   const connected = useProductConnections();
   const { dock, add } = useDockStore();
-  const available = TABS.filter((t) => !t.fixed && !dock.includes(t.id));
+  const moneyMode = usePreferences((s) => s.moneyMode);
+  const available = TABS.filter(
+    (t) => !t.fixed && !dock.includes(t.id) && (moneyMode || !t.moneyMode),
+  );
   const full = dock.length >= MAX_DOCK;
 
   return (

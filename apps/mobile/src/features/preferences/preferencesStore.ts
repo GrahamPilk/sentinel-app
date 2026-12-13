@@ -18,6 +18,9 @@ type PreferencesState = {
   setTempUnit: (unit: TempUnit) => void;
   calendarSource: CalendarSource;
   setCalendarSource: (source: CalendarSource) => void;
+  /** Fun mode for money: goals on Today and a Goals tab. */
+  moneyMode: boolean;
+  setMoneyMode: (on: boolean) => void;
 };
 
 export const usePreferences = create<PreferencesState>()(
@@ -27,6 +30,8 @@ export const usePreferences = create<PreferencesState>()(
       setTempUnit: (tempUnit) => set({ tempUnit }),
       calendarSource: 'google',
       setCalendarSource: (calendarSource) => set({ calendarSource }),
+      moneyMode: false,
+      setMoneyMode: (moneyMode) => set({ moneyMode }),
     }),
     { name: 'sentinel.preferences', storage: createJSONStorage(() => AsyncStorage) },
   ),

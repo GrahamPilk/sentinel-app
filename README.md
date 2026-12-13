@@ -8,20 +8,21 @@ Current state: [STATUS.md](STATUS.md). Decisions: [docs/adr](docs/adr). Shipping
 
 ## What's in it (v2)
 
-**Today** is a home screen of widgets: Nyx, weather, calendar, tasks, habits, and Sentinel Code, Talos Lift and Peppers when connected. Tap a widget to pop it out full screen. Hold one to edit: drag to move, the corner button to resize (small, wide, large), minus to remove, `+ Widget` to add. Top right is the **Nyx chat / talk switch**.
+**Today** is a home screen of widgets: Nyx, weather, calendar, tasks, habits, and Sentinel Code, Talos Lift and Peppers when connected. Tap a widget to pop it out full screen. Hold one to edit: drag to move, the size chip to resize (strip, small, wide, large), x to remove, `+ Widget` to add. Nothing wobbles or bounces. Top right is the **Nyx chat / talk switch**.
 
-**The dock** (tab bar) works like an iPhone dock. A new account starts with Today and Settings only. Hold any tab to make it jiggle, drag to reorder, tap minus to remove, Add for more (up to five). Today and Settings always stay.
+**The dock** (tab bar) works like an iPhone dock. A new account starts with Today and Settings only. Hold any tab to edit it: drag to reorder, tap x to remove, Add for more (up to five). Today and Settings always stay.
 
-| Tab or widget | What it shows                                                 | Data                                          |
-| ------------- | ------------------------------------------------------------- | --------------------------------------------- |
-| Today         | Widgets, Nyx's line, the Nyx switch                           | everything below                              |
-| Tasks, Habits | A quick list and daily habits with streaks                    | on the phone (AsyncStorage)                   |
-| Calendar      | Next two weeks from the iPhone's calendars, Google included   | iOS Calendar (EventKit)                       |
-| Weather       | Now, 24 hours, 7 days                                         | Open-Meteo with rough location, no key        |
-| Code          | PCs running Sentinel Code, plan, Nyx memory and history (Pro) | `public.devices`, `my_plan()`, `public.nyx_*` |
-| Lift          | Talos Lift week and streak                                    | `lift.workouts`                               |
-| Peppers       | Peppers entries today and this week                           | `peppers.rows` (kind and time only)           |
-| Settings      | Account, layout, Nyx, units, help, sign out, delete account   | `public.profiles`, `lift-delete-account`      |
+| Tab or widget | What it shows                                                    | Data                                          |
+| ------------- | ---------------------------------------------------------------- | --------------------------------------------- |
+| Today         | Widgets, Nyx's line, the Nyx switch                              | everything below                              |
+| Tasks, Habits | A quick list; habits with heatmaps, auto-done from Talos/Peppers | on the phone; `lift.workouts`, `peppers.rows` |
+| Calendar      | Next two weeks from Google Calendar (or iPhone calendars)        | Google Calendar API on the phone, or EventKit |
+| Weather       | Now, charts (temp + UV or rain), 7 days                          | Open-Meteo with rough location, no key        |
+| Code          | PCs running Sentinel Code, plan, Nyx memory and history (Pro)    | `public.devices`, `my_plan()`, `public.nyx_*` |
+| Lift          | Talos Lift week, streak, recovery body map                       | `lift.workouts`, `lift.workout_sets`          |
+| Goals         | Money mode: savings goals by project (Settings > Fun modes)      | on the phone (AsyncStorage)                   |
+| Peppers       | Peppers entries today and this week                              | `peppers.rows` (kind and time only)           |
+| Settings      | Account, layout, Nyx, units, help, sign out, delete account      | `public.profiles`, `lift-delete-account`      |
 
 **Nyx** opens as chat or voice. Chat sends the conversation plus plain facts from this phone (time, weather, tasks, habits, calendar, products) to her cloud brain, the `nyx-chat` function in Sentinel_main (source in Sentinel-Code). Voice listens, sends when you pause, reads the answer aloud and listens again; tap the orb to stop or cut in. Voice needs a development or TestFlight build: Expo Go has no speech recognition, so it offers chat there. See [ADR 0004](docs/adr/0004-customizable-home-and-nyx.md).
 

@@ -32,6 +32,7 @@ export function SettingsScreen() {
   const deleteAccount = useDeleteAccount();
   const tempUnit = usePreferences((s) => s.tempUnit);
   const setTempUnit = usePreferences((s) => s.setTempUnit);
+  const moneyMode = usePreferences((s) => s.moneyMode);
   const calendarSource = usePreferences((s) => s.calendarSource);
   const setCalendarSource = usePreferences((s) => s.setCalendarSource);
   const calendarAccess = useCalendarAccess();
@@ -59,6 +60,18 @@ export function SettingsScreen() {
         },
       ],
     );
+
+  // Money mode brings its Goals widget and tab with it, and takes them away again.
+  const setMoneyMode = (on: boolean) => {
+    usePreferences.getState().setMoneyMode(on);
+    if (on) {
+      useHomeStore.getState().add('money');
+      useDockStore.getState().add('money');
+    } else {
+      useHomeStore.getState().remove('money');
+      useDockStore.getState().remove('money');
+    }
+  };
 
   const confirmClearNyx = () =>
     Alert.alert('Clear your chat with Nyx?', 'This only clears the conversation on this phone.', [
@@ -111,6 +124,15 @@ export function SettingsScreen() {
         />
         <ListRow title="Add a tab" onPress={() => router.push('/add-tab')} />
         <ListRow title="Reset layout" onPress={confirmReset} />
+      </Card>
+
+      <Card label="Fun modes" flush>
+        <ListRow
+          first
+          title="Money mode"
+          subtitle="Goals on Today and a Goals tab, by project"
+          right={<Toggle label="Money mode" value={moneyMode} onValueChange={setMoneyMode} />}
+        />
       </Card>
 
       <Card label="Nyx" flush>

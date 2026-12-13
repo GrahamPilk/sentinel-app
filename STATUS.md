@@ -1,8 +1,8 @@
 ---
 product: Sentinel App
-phase: 2, v2 build
+phase: 3, v3 dashboard pass
 state: building
-next: Graham tries v2 in Expo Go (npm run phone); deploy nyx-chat once he OKs it and sets the key
+next: Graham tries v3 in Expo Go; creates the Google iOS OAuth client for Calendar
 blocked_on: none
 updated: 2026-12-13
 ---
@@ -16,13 +16,18 @@ updated: 2026-12-13
 - v1: Expo app with Apple, Google and email sign-in on the Sentinel Account; Code, Lift, Peppers views; delete account (ADR 0001 to 0003)
 - v2 (ADR 0004): Today widget grid with edit mode and full-screen pop-outs; movable dock starting with Today + Settings; tasks, habits, weather, calendar; Nyx chat and voice with the chat / talk switch on Today; Settings replaces You
 - Nyx cloud brain `nyx-chat` (Sentinel-Code repo), deployed 2026-12-13
+- v3 (ADR 0005): no bounce or wobble, calm edit mode, Nyx strip, checkmark Done; weather charts (UV / rain); Google Calendar on the phone; habit heatmaps + auto-complete from Talos and Peppers; Lift recovery body map; Money mode goals
 
 ## Not started
 
 - v1.1: live agent runs from Sentinel Code (needs a `code_events` table, a production migration)
 - Sync tasks, habits and layout across devices (needs tables in Sentinel-Code's public schema)
+- Apple Health metrics on Lift (HealthKit, dev build)
+- Sentinel Code project dashboards and task sync (Graham: later)
 - App Store listing and first TestFlight build (docs/release)
 
 ## Decisions waiting on Graham
 
-1. Create the App Store Connect app (bundle ID `com.grahampilk.sentinel`) and the EAS project when ready to ship
+1. Create a Google Cloud iOS OAuth client for bundle `com.grahampilk.sentinel`, add yourself as a test user, put its id in `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID`
+
+2. Create the App Store Connect app (bundle ID `com.grahampilk.sentinel`) and the EAS project when ready to ship
