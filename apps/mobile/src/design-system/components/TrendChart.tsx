@@ -1,6 +1,6 @@
-import { useId, useState } from 'react';
+import { useState } from 'react';
 import { StyleSheet, View, type ColorValue } from 'react-native';
-import Svg, { Circle, Defs, G, Line, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
+import Svg, { Circle, G, Line, Path, Rect } from 'react-native-svg';
 
 import { colors, spacing } from '../tokens';
 import { Text } from './Text';
@@ -8,7 +8,7 @@ import { Text } from './Text';
 export type TrendSeries = {
   values: readonly number[];
   color: ColorValue;
-  /** area = a line with a soft fill under it; bars = one column per point. */
+  /** area = a line with a faint flat fill under it (no gradients); bars = one column per point. */
   kind: 'line' | 'area' | 'bars';
   /** Fixed range, such as [0, 100] for a percentage. Defaults to the data's own range. */
   domain?: readonly [number, number];
@@ -38,7 +38,6 @@ export function TrendChart({
   accessibilityLabel,
 }: TrendChartProps) {
   const [width, setWidth] = useState(0);
-  const gradientBase = useId().replace(/:/g, '');
   const count = Math.max(0, ...series.map((s) => s.values.length));
   const step = count > 1 ? width / (count - 1) : width;
   const plotH = height - PAD_Y * 2;
@@ -51,14 +50,6 @@ export function TrendChart({
       <View style={{ height }} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
         {width > 0 && count > 0 ? (
           <Svg width={width} height={height}>
-            <Defs>
-              {series.map((s, i) => (
-                <LinearGradient key={i} id={`${gradientBase}${i}`} x1="0" y1="0" x2="0" y2="1">
-                  <Stop offset="0" stopColor={s.color} stopOpacity={0.28} />
-                  <Stop offset="1" stopColor={s.color} stopOpacity={0} />
-                </LinearGradient>
-              ))}
-            </Defs>
             {[0.25, 0.5, 0.75].map((f) => (
               <Line
                 key={f}
@@ -99,7 +90,8 @@ export function TrendChart({
                   {s.kind === 'area' ? (
                     <Path
                       d={`${line} L${(points.length - 1) * step},${height} L0,${height} Z`}
-                      fill={`url(#${gradientBase}${i})`}
+                      fill={s.color}
+                      fillOpacity={0.08}
                     />
                   ) : null}
                   <Path

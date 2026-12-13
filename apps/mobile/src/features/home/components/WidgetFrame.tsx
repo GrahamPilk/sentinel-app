@@ -160,7 +160,7 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
     height: 24,
     minWidth: 24,
-    borderRadius: 12,
+    borderRadius: radii.md,
     backgroundColor: colors.panelHigh,
     borderWidth: 1,
     borderColor: colors.lineStrong,

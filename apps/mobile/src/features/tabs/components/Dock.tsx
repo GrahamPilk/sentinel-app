@@ -63,7 +63,12 @@ export function Dock({ state, navigateToTab, insets }: BottomTabBarProps) {
                 <Text variant="footnote">Add</Text>
               </PressableScale>
             ) : null}
-            <CheckButton label="Done editing tabs" onPress={() => setEditing(false)} size={30} />
+            <CheckButton
+              label="Done editing tabs"
+              onPress={() => setEditing(false)}
+              size={30}
+              accent
+            />
           </View>
         </Animated.View>
       ) : null}
@@ -205,7 +210,7 @@ const styles = StyleSheet.create({
     right: 6,
     width: 18,
     height: 18,
-    borderRadius: 9,
+    borderRadius: radii.sm,
     backgroundColor: colors.panelHigh,
     borderWidth: 1,
     borderColor: colors.lineStrong,

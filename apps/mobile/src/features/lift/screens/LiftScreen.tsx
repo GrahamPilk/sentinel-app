@@ -46,7 +46,6 @@ export function LiftScreen() {
             label="This week"
             value={String(summary.workoutsThisWeek)}
             hint={summary.workoutsThisWeek === 1 ? 'session' : 'sessions'}
-            emphasis
           />
           <StatTile label="Time" value={formatMinutes(summary.minutesThisWeek)} hint="this week" />
           <StatTile label="Streak" value={`${summary.weekStreak}w`} hint="weeks in a row" />

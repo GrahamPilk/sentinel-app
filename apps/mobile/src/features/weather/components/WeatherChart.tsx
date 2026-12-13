@@ -97,5 +97,5 @@ const styles = StyleSheet.create({
   wrap: { gap: spacing.xs },
   legend: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md, marginBottom: spacing.xs },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs + 2 },
-  swatch: { width: 8, height: 8, borderRadius: 4 },
+  swatch: { width: 8, height: 8, borderRadius: 2 },
 });

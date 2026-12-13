@@ -96,7 +96,12 @@ export function TodayScreen() {
                 <Text variant="footnote">Widget</Text>
               </PressableScale>
             ) : null}
-            <CheckButton label="Done editing Today" onPress={() => setEditing(false)} size={30} />
+            <CheckButton
+              label="Done editing Today"
+              onPress={() => setEditing(false)}
+              size={30}
+              accent
+            />
           </Animated.View>
         ) : null}
 
