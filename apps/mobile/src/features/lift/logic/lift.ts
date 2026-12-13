@@ -53,3 +53,22 @@ export function formatMinutes(total: number): string {
   const m = total % 60;
   return m ? `${h}h ${m}m` : `${h}h`;
 }
+
+/** Minutes trained per local day (finished workouts), keyed by Date.toDateString(). */
+export function minutesByDay(workouts: readonly LiftWorkout[]): Map<string, number> {
+  const days = new Map<string, number>();
+  for (const w of workouts) {
+    if (!w.endedAt) continue;
+    const key = new Date(w.startedAt).toDateString();
+    days.set(key, (days.get(key) ?? 0) + Math.max(1, minutes(w)));
+  }
+  return days;
+}
+
+/** Heatmap shade for a day: 1 a short session, 2 a normal one (40m+), 3 a long one (75m+). */
+export function trainingLevel(minutesThatDay: number | undefined): number {
+  if (!minutesThatDay) return 0;
+  if (minutesThatDay >= 75) return 3;
+  if (minutesThatDay >= 40) return 2;
+  return 1;
+}

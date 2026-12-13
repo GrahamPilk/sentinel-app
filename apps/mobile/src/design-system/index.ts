@@ -19,3 +19,5 @@ export { PressableScale } from './components/PressableScale';
 export { SegmentedControl, type Segment } from './components/SegmentedControl';
 export { SortableGrid, type SortableItem } from './components/SortableGrid';
 export { moveItem, packGrid, type Span } from './utils/gridPack';
+export { heatmapWeeks } from './utils/heatmap';
+export { ActivityHeatmap } from './components/ActivityHeatmap';

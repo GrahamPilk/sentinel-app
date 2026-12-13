@@ -2,8 +2,8 @@ import { supabase } from '@/lib/supabase';
 
 import type { LiftWorkout } from '../logic/lift';
 
-/** About a season of workouts: enough for the week, the streak and the recent list. */
-const LOOKBACK_DAYS = 120;
+/** Half a year: the week, the streak, the recent list and the training heatmap. */
+const LOOKBACK_DAYS = 182;
 
 export async function fetchRecentWorkouts(userId: string): Promise<LiftWorkout[]> {
   const since = new Date(Date.now() - LOOKBACK_DAYS * 24 * 60 * 60_000).toISOString();
@@ -14,7 +14,7 @@ export async function fetchRecentWorkouts(userId: string): Promise<LiftWorkout[]
     .eq('owner_id', userId)
     .gte('started_at', since)
     .order('started_at', { ascending: false })
-    .limit(300);
+    .limit(400);
   if (error) throw error;
   return (data ?? []).map((row) => ({
     id: row.id as string,
