@@ -29,6 +29,9 @@ export const colors = {
   ok: '#5fae86',
   warn: '#c9a24a',
   error: '#d06a5a',
+  /** Chart series: rain stays a cool muted blue, UV a warm amber. */
+  rain: '#6f9fd8',
+  uv: '#d9a443',
   /** Text on a nyx-filled surface. */
   onNyx: '#ffffff',
   /** Dims the page behind a sheet. */

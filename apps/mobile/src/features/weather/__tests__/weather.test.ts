@@ -1,6 +1,13 @@
 import { defaultTempUnit } from '@/features/preferences';
 
-import { describeWeather, formatTemp, parseForecast } from '../logic/weather';
+import {
+  describeWeather,
+  formatTemp,
+  parseForecast,
+  secondSeries,
+  uvLabel,
+  type Forecast,
+} from '../logic/weather';
 
 test('describeWeather folds WMO codes into plain words', () => {
   expect(describeWeather(0)).toEqual({ label: 'Clear', icon: 'sun.max' });
@@ -62,4 +69,32 @@ test('defaultTempUnit', () => {
   expect(defaultTempUnit('en-US')).toBe('F');
   expect(defaultTempUnit('en-GB')).toBe('C');
   expect(defaultTempUnit('fr')).toBe('C');
+});
+
+const day = (code: number, hours: { uv?: number; rainChance?: number }[]): Forecast => ({
+  place: null,
+  current: { temp: 70, feelsLike: 70, code, isDay: true, wind: 3 },
+  hourly: hours.map((h, i) => ({
+    time: `2026-12-13T${String(10 + i).padStart(2, '0')}:00`,
+    temp: 70,
+    code,
+    uv: h.uv ?? 0,
+    rainChance: h.rainChance ?? 0,
+  })),
+  daily: [],
+});
+
+test('secondSeries shows rain when it may rain, UV when sunny, nothing otherwise', () => {
+  expect(secondSeries(day(0, [{ uv: 2 }, { uv: 6, rainChance: 40 }]))).toBe('rain');
+  expect(secondSeries(day(61, [{ uv: 7 }]))).toBe('rain');
+  expect(secondSeries(day(0, [{ uv: 1 }, { uv: 5 }]))).toBe('uv');
+  expect(secondSeries(day(3, [{ uv: 1 }, { rainChance: 10 }]))).toBeNull();
+});
+
+test('uvLabel uses the WHO bands', () => {
+  expect(uvLabel(1)).toBe('Low');
+  expect(uvLabel(5)).toBe('Moderate');
+  expect(uvLabel(7)).toBe('High');
+  expect(uvLabel(9)).toBe('Very high');
+  expect(uvLabel(11)).toBe('Extreme');
 });

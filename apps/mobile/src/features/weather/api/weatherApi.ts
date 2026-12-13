@@ -39,7 +39,7 @@ export async function fetchForecast(unit: TempUnit): Promise<Forecast> {
     latitude: String(latitude),
     longitude: String(longitude),
     current: 'temperature_2m,apparent_temperature,weather_code,is_day,wind_speed_10m',
-    hourly: 'temperature_2m,weather_code',
+    hourly: 'temperature_2m,weather_code,uv_index,precipitation_probability',
     daily: 'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max',
     timezone: 'auto',
     forecast_days: '7',

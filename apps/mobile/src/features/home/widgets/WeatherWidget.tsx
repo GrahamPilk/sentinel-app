@@ -1,11 +1,18 @@
 import { StyleSheet, View } from 'react-native';
 
 import { colors, Icon, spacing, Text } from '@/design-system';
-import { describeWeather, formatTemp, useLocationAccess, useWeather } from '@/features/weather';
+import {
+  describeWeather,
+  formatTemp,
+  useLocationAccess,
+  useWeather,
+  WeatherChart,
+} from '@/features/weather';
 
 import { Hint } from './Hint';
 import type { WidgetProps } from './types';
 
+/** Now on the left, the next 12 hours charted: temperature plus UV or rain chance. */
 export function WeatherWidget({ size }: WidgetProps) {
   const access = useLocationAccess();
   const weather = useWeather();
@@ -13,48 +20,40 @@ export function WeatherWidget({ size }: WidgetProps) {
   if (!weather.data) {
     return <Hint title={weather.isError ? 'Weather is unavailable' : 'Checking the sky'} />;
   }
-  const { current, daily, hourly, place } = weather.data;
-  const now = describeWeather(current.code, current.isDay);
-  const today = daily[0];
+  const forecast = weather.data;
+  const now = describeWeather(forecast.current.code, forecast.current.isDay);
+  const today = forecast.daily[0];
+  const wide = size !== 'small';
 
   return (
-    <View style={styles.wrap}>
-      <View style={styles.now}>
-        <View style={styles.flex}>
-          <Text variant="data">{formatTemp(current.temp)}</Text>
-          <Text variant="caption" tone="secondary" numberOfLines={1}>
-            {now.label}
-            {place ? ` · ${place}` : ''}
+    <View style={[styles.wrap, wide && styles.wideWrap]}>
+      <View style={[styles.now, wide && styles.nowWide]}>
+        <View style={styles.tempRow}>
+          <Text variant="data">{formatTemp(forecast.current.temp)}</Text>
+          <Icon name={now.icon} size={20} color={colors.fg} />
+        </View>
+        <Text variant="caption" tone="secondary" numberOfLines={1}>
+          {now.label}
+          {wide && forecast.place ? ` · ${forecast.place}` : ''}
+        </Text>
+        {wide && today ? (
+          <Text variant="label" tone="faint">
+            H {formatTemp(today.high)} L {formatTemp(today.low)}
           </Text>
-          {today ? (
-            <Text variant="caption" tone="faint">
-              H {formatTemp(today.high)} L {formatTemp(today.low)}
-            </Text>
-          ) : null}
-        </View>
-        <Icon name={now.icon} size={30} color={colors.fg} />
+        ) : null}
       </View>
-      {size === 'wide' ? (
-        <View style={styles.hours}>
-          {hourly.slice(1, 6).map((h) => (
-            <View key={h.time} style={styles.hour}>
-              <Text variant="label" tone="faint">
-                {new Date(h.time).toLocaleTimeString(undefined, { hour: 'numeric' })}
-              </Text>
-              <Icon name={describeWeather(h.code).icon} size={14} color={colors.muted} />
-              <Text variant="caption">{formatTemp(h.temp)}</Text>
-            </View>
-          ))}
-        </View>
-      ) : null}
+      <View style={styles.chart}>
+        <WeatherChart forecast={forecast} hours={12} height={wide ? 64 : 34} />
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  wrap: { flex: 1, flexDirection: 'row', alignItems: 'flex-end', gap: spacing.lg },
-  now: { flex: 1, flexDirection: 'row', alignItems: 'flex-end', gap: spacing.sm },
-  flex: { flex: 1 },
-  hours: { flex: 1.3, flexDirection: 'row', justifyContent: 'space-between' },
-  hour: { alignItems: 'center', gap: 3 },
+  wrap: { flex: 1, justifyContent: 'space-between', gap: spacing.xs },
+  wideWrap: { flexDirection: 'row', alignItems: 'flex-end', gap: spacing.lg },
+  now: { gap: 2 },
+  nowWide: { width: '34%' },
+  tempRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  chart: { flex: 1, justifyContent: 'flex-end' },
 });

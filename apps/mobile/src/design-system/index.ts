@@ -8,6 +8,7 @@ export { ListRow } from './components/ListRow';
 export { Screen } from './components/Screen';
 export { StatRow } from './components/StatRow';
 export { StatTile } from './components/StatTile';
+export { TrendChart, type TrendSeries } from './components/TrendChart';
 export { Text, type TextProps, type TextTone } from './components/Text';
 export { TextField } from './components/TextField';
 export { Toggle } from './components/Toggle';

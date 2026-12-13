@@ -20,7 +20,7 @@ export function describeWeather(code: number, isDay = true): WeatherCondition {
 export type Forecast = {
   place: string | null;
   current: { temp: number; feelsLike: number; code: number; isDay: boolean; wind: number };
-  hourly: { time: string; temp: number; code: number }[];
+  hourly: { time: string; temp: number; code: number; uv: number; rainChance: number }[];
   daily: { date: string; high: number; low: number; code: number; rainChance: number | null }[];
 };
 
@@ -32,7 +32,13 @@ type OpenMeteoResponse = {
     is_day: number;
     wind_speed_10m: number;
   };
-  hourly?: { time: string[]; temperature_2m: number[]; weather_code: number[] };
+  hourly?: {
+    time: string[];
+    temperature_2m: number[];
+    weather_code: number[];
+    uv_index?: (number | null)[];
+    precipitation_probability?: (number | null)[];
+  };
   daily?: {
     time: string[];
     temperature_2m_max: number[];
@@ -53,6 +59,8 @@ export function parseForecast(raw: OpenMeteoResponse, now: Date, place: string |
     time,
     temp: hourly.temperature_2m[i] ?? NaN,
     code: hourly.weather_code[i] ?? 0,
+    uv: hourly.uv_index?.[i] ?? 0,
+    rainChance: hourly.precipitation_probability?.[i] ?? 0,
   }));
   const firstIndex = Math.max(
     0,
@@ -80,3 +88,26 @@ export function parseForecast(raw: OpenMeteoResponse, now: Date, place: string |
 
 export const formatTemp = (value: number) =>
   Number.isFinite(value) ? `${Math.round(value)}°` : '–';
+
+const isWet = (code: number) => (code >= 51 && code <= 67) || (code >= 80 && code <= 99);
+
+/**
+ * What the second line on the weather chart should be. Rain chance when rain is likely in the
+ * next 12 hours or it is wet now; UV when the sun will matter (UV 3+); otherwise temperature alone.
+ */
+export function secondSeries(forecast: Forecast): 'rain' | 'uv' | null {
+  const next = forecast.hourly.slice(0, 12);
+  const rainy = isWet(forecast.current.code) || next.some((h) => h.rainChance >= 30);
+  if (rainy) return 'rain';
+  if (next.some((h) => h.uv >= 3)) return 'uv';
+  return null;
+}
+
+/** UV index in the words the WHO uses. */
+export function uvLabel(uv: number): string {
+  if (uv < 3) return 'Low';
+  if (uv < 6) return 'Moderate';
+  if (uv < 8) return 'High';
+  if (uv < 11) return 'Very high';
+  return 'Extreme';
+}
