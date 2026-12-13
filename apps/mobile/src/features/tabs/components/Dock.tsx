@@ -203,7 +203,7 @@ const styles = StyleSheet.create({
     borderColor: colors.lineStrong,
   },
   tab: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 3 },
-  label: { fontFamily: fontFamilies.monoMedium, fontSize: 10, letterSpacing: 0.3 },
+  label: { fontFamily: fontFamilies.monoMedium, fontSize: 11, letterSpacing: 0.3 },
   minus: {
     position: 'absolute',
     top: 6,

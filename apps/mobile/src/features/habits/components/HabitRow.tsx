@@ -51,7 +51,7 @@ export function HabitRow({ habit, onToggle, onRemove, onOpen, days = 7 }: HabitR
               accessibilityState={{ checked: done }}
               accessibilityLabel={`${habit.name}, ${date.toDateString()}`}
               onPress={() => onToggle(date)}
-              hitSlop={4}
+              hitSlop={{ top: 10, bottom: 10, left: 3, right: 3 }}
               style={[styles.day, isToday && styles.today, done && styles.done]}
             >
               {done ? (
@@ -70,7 +70,7 @@ export function HabitRow({ habit, onToggle, onRemove, onOpen, days = 7 }: HabitR
           accessibilityRole="button"
           accessibilityLabel={`Delete ${habit.name}`}
           onPress={onRemove}
-          hitSlop={8}
+          hitSlop={16}
         >
           <Icon name="xmark" size={12} color={colors.faint} />
         </PressableScale>
@@ -83,16 +83,16 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.sm },
   name: { flex: 1 },
   nameInner: { gap: 2 },
-  days: { flexDirection: 'row', gap: 4, alignItems: 'center' },
+  days: { flexDirection: 'row', gap: 6, alignItems: 'center' },
   day: {
-    width: 20,
-    height: 20,
+    width: 24,
+    height: 24,
     borderRadius: radii.sm,
     borderWidth: 1,
     borderColor: colors.line,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  today: { width: 28, height: 28, borderColor: colors.lineStrong },
+  today: { width: 30, height: 30, borderColor: colors.lineStrong },
   done: { backgroundColor: colors.nyxMint, borderColor: colors.nyxMint },
 });

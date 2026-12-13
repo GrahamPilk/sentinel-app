@@ -34,8 +34,8 @@ export const typography = {
   caption: { fontFamily: fontFamilies.sans, fontSize: 12, lineHeight: 16 },
   label: {
     fontFamily: fontFamilies.monoMedium,
-    fontSize: 10.5,
-    lineHeight: 14,
+    fontSize: 11,
+    lineHeight: 15,
     letterSpacing: 0.8,
     textTransform: 'uppercase',
   },

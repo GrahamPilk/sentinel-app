@@ -17,8 +17,8 @@ export const colors = {
   fg: '#ececee',
   /** Secondary text. */
   muted: '#8b8b93',
-  /** Tertiary text and placeholders. */
-  faint: '#5c5c64',
+  /** Tertiary text and placeholders. Lightest grey that still reads 4.5:1 on every surface. */
+  faint: '#808088',
   /** The one brand accent: Nyx, active and focus states. Use once per view. */
   nyx: '#f71c68',
   /** Nyx's accent at low strength, for her chat bubbles and glows. */

@@ -100,10 +100,10 @@ export function ActivityHeatmap({
 const styles = StyleSheet.create({
   months: { flexDirection: 'row', height: 14, marginBottom: spacing.xs },
   monthSlot: { width: CELL + GAP, overflow: 'visible' },
-  month: { fontSize: 9, width: 40 },
+  month: { width: 40 },
   row: { flexDirection: 'row' },
   dayLabels: { width: GUTTER, gap: GAP },
-  dayLabel: { height: CELL, fontSize: 9, lineHeight: CELL },
+  dayLabel: { height: CELL, lineHeight: CELL },
   week: { gap: GAP, marginRight: GAP },
   cell: { width: CELL, height: CELL, borderRadius: 3 },
   empty: { backgroundColor: colors.panelHigh },
