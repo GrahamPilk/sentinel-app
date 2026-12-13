@@ -15,7 +15,7 @@ updated: 2026-12-13
 
 - v1: Expo app with Apple, Google and email sign-in on the Sentinel Account; Code, Lift, Peppers views; delete account (ADR 0001 to 0003)
 - v2 (ADR 0004): Today widget grid with edit mode and full-screen pop-outs; movable dock starting with Today + Settings; tasks, habits, weather, calendar; Nyx chat and voice with the chat / talk switch on Today; Settings replaces You
-- Nyx cloud brain `nyx-chat` (Sentinel-Code repo), not deployed
+- Nyx cloud brain `nyx-chat` (Sentinel-Code repo), deployed 2026-12-13
 
 ## Not started
 
@@ -25,5 +25,4 @@ updated: 2026-12-13
 
 ## Decisions waiting on Graham
 
-1. OK to deploy `nyx-chat` to Sentinel_main, and set its `ANTHROPIC_API_KEY` secret
-2. Create the App Store Connect app (bundle ID `com.grahampilk.sentinel`) and the EAS project when ready to ship
+1. Create the App Store Connect app (bundle ID `com.grahampilk.sentinel`) and the EAS project when ready to ship
