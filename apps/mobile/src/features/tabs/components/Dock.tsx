@@ -55,6 +55,7 @@ export function Dock({ state, navigateToTab, insets }: BottomTabBarProps) {
               <PressableScale
                 accessibilityRole="button"
                 accessibilityLabel="Add a tab"
+                hitSlop={7}
                 onPress={() => router.push('/add-tab')}
                 style={styles.pill}
               >
@@ -65,6 +66,7 @@ export function Dock({ state, navigateToTab, insets }: BottomTabBarProps) {
             <PressableScale
               accessibilityRole="button"
               accessibilityLabel="Done editing tabs"
+              hitSlop={7}
               onPress={() => setEditing(false)}
               style={[styles.pill, styles.done]}
             >
@@ -159,7 +161,7 @@ function DockTab({
           accessibilityRole="button"
           accessibilityLabel={`Remove ${tab.label}`}
           onPress={onRemove}
-          hitSlop={8}
+          hitSlop={13}
           style={styles.minus}
         >
           <View style={styles.minusBar} />

@@ -31,7 +31,7 @@ describe('TodayScreen', () => {
     for (const name of ['Nyx', 'Weather', 'Calendar', 'Tasks', 'Habits']) {
       expect(screen.getByRole('button', { name })).toBeTruthy();
     }
-    await fireEvent.press(screen.getByRole('tab', { name: 'Talk to Nyx' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Talk to Nyx' }));
     expect(router.push).toHaveBeenCalledWith({ pathname: '/nyx', params: { mode: 'voice' } });
   });
 

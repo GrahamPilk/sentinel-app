@@ -19,6 +19,8 @@ export function NyxModeToggle({ inline }: { inline?: boolean }) {
   return (
     <SegmentedControl
       compact
+      // On Today the two sides are buttons that open Nyx; inside Nyx it's the real switch.
+      actions={!inline}
       segments={SEGMENTS}
       value={mode}
       onChange={(next) => {

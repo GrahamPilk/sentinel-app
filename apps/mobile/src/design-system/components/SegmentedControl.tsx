@@ -13,6 +13,11 @@ type SegmentedControlProps<T extends string> = {
   onChange: (value: T) => void;
   /** Icons only, for tight spots like a header. Labels still go to VoiceOver. */
   compact?: boolean;
+  /**
+   * Each segment is an action, not a choice: nothing shows as selected (HIG segmented controls:
+   * don't mix actions and selection state in one control).
+   */
+  actions?: boolean;
 };
 
 export function SegmentedControl<T extends string>({
@@ -20,22 +25,29 @@ export function SegmentedControl<T extends string>({
   value,
   onChange,
   compact,
+  actions,
 }: SegmentedControlProps<T>) {
   return (
-    <View style={styles.track} accessibilityRole="tablist">
+    <View style={styles.track} accessibilityRole={actions ? undefined : 'tablist'}>
       {segments.map((segment) => {
-        const selected = segment.value === value;
+        const selected = !actions && segment.value === value;
         return (
           <PressableScale
             key={segment.value}
-            accessibilityRole="tab"
+            accessibilityRole={actions ? 'button' : 'tab'}
             accessibilityLabel={segment.label}
-            accessibilityState={{ selected }}
+            accessibilityState={actions ? undefined : { selected }}
+            // 30pt tall; the slop brings the touch area to Apple's 44pt minimum.
+            hitSlop={{ top: 7, bottom: 7 }}
             onPress={() => onChange(segment.value)}
             style={[styles.segment, compact && styles.compact, selected && styles.selected]}
           >
             {segment.icon ? (
-              <Icon name={segment.icon} size={15} color={selected ? colors.fg : colors.muted} />
+              <Icon
+                name={segment.icon}
+                size={15}
+                color={selected || actions ? colors.fg : colors.muted}
+              />
             ) : null}
             {compact ? null : (
               <Text variant="footnote" tone={selected ? 'primary' : 'secondary'}>

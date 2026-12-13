@@ -99,7 +99,7 @@ export function WidgetFrame({
               accessibilityRole="button"
               accessibilityLabel={`Remove ${title}`}
               onPress={onRemove}
-              hitSlop={10}
+              hitSlop={11}
               style={[styles.badge, styles.remove]}
             >
               <View style={styles.minus} />
@@ -109,7 +109,7 @@ export function WidgetFrame({
                 accessibilityRole="button"
                 accessibilityLabel={`Resize ${title}`}
                 onPress={onResize}
-                hitSlop={10}
+                hitSlop={11}
                 style={[styles.badge, styles.resize]}
               >
                 <Icon name="arrow.up.left.and.arrow.down.right" size={10} color={colors.fg} />

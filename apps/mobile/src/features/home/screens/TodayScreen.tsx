@@ -86,6 +86,7 @@ export function TodayScreen() {
               <PressableScale
                 accessibilityRole="button"
                 accessibilityLabel="Add a widget"
+                hitSlop={7}
                 onPress={() => router.push('/add-widget')}
                 style={styles.pill}
               >
@@ -96,6 +97,7 @@ export function TodayScreen() {
             <PressableScale
               accessibilityRole="button"
               accessibilityLabel="Done editing Today"
+              hitSlop={7}
               onPress={() => setEditing(false)}
               style={[styles.pill, styles.done]}
             >
