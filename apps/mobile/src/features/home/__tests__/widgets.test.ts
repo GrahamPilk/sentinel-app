@@ -6,7 +6,8 @@ test('resizing cycles through the sizes a widget allows', () => {
   expect(nextSize('tasks', 'small')).toBe('wide');
   expect(nextSize('tasks', 'wide')).toBe('large');
   expect(nextSize('tasks', 'large')).toBe('small');
-  expect(nextSize('nyx', 'wide')).toBe('wide');
+  expect(nextSize('nyx', 'strip')).toBe('wide');
+  expect(nextSize('nyx', 'wide')).toBe('strip');
 });
 
 test('normalizeHome drops unknown and repeated widgets and fixes sizes', () => {
@@ -28,8 +29,8 @@ test('the default Today packs into a tidy grid', () => {
     [0, 0],
     [0, 1],
     [1, 1],
-    [0, 2],
     [0, 3],
+    [0, 5],
   ]);
-  expect(rows).toBe(4);
+  expect(rows).toBe(7);
 });

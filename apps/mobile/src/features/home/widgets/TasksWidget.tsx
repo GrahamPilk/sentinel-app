@@ -6,7 +6,7 @@ import { TaskRow, taskCounts, useTasksStore, visibleTasks } from '@/features/tas
 import { Hint } from './Hint';
 import type { WidgetProps } from './types';
 
-const ROWS = { small: 0, wide: 3, large: 8 } as const;
+const ROWS = { strip: 0, small: 0, wide: 3, large: 8 } as const;
 
 export function TasksWidget({ size }: WidgetProps) {
   const tasks = useTasksStore((s) => s.tasks);

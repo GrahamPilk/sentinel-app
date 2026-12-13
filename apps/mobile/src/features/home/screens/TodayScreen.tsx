@@ -8,6 +8,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import {
   Button,
+  CheckButton,
   colors,
   EmptyState,
   gutter,
@@ -25,7 +26,8 @@ import { SIZE_SPAN, WIDGET_BY_KIND, WIDGETS, type HomeItem } from '../logic/widg
 import { useHomeStore } from '../store/homeStore';
 import { WidgetBody } from '../widgets/WidgetBody';
 
-const ROW_HEIGHT = 148;
+/** Half a square: a small widget is two rows, Nyx's strip is one. */
+const ROW_HEIGHT = 68;
 const GAP = 12;
 
 /**
@@ -94,17 +96,7 @@ export function TodayScreen() {
                 <Text variant="footnote">Widget</Text>
               </PressableScale>
             ) : null}
-            <PressableScale
-              accessibilityRole="button"
-              accessibilityLabel="Done editing Today"
-              hitSlop={7}
-              onPress={() => setEditing(false)}
-              style={[styles.pill, styles.done]}
-            >
-              <Text variant="footnote" tone="onAccent">
-                Done
-              </Text>
-            </PressableScale>
+            <CheckButton label="Done editing Today" onPress={() => setEditing(false)} size={30} />
           </Animated.View>
         ) : null}
 
@@ -140,7 +132,7 @@ export function TodayScreen() {
                     accent={item.kind === 'nyx'}
                     editing={editing}
                     dragging={isDragging}
-                    seed={items.indexOf(item)}
+                    size={item.size}
                     canResize={info.sizes.length > 1}
                     onOpen={() => open(item)}
                     onLongPress={startEditing}
@@ -207,7 +199,6 @@ const styles = StyleSheet.create({
     borderColor: colors.line,
     backgroundColor: colors.panelHigh,
   },
-  done: { backgroundColor: colors.nyx, borderColor: colors.nyx },
   editHint: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -7,12 +7,18 @@ import type { WidgetProps } from './types';
 
 const seed = Date.now();
 
-export function NyxWidget({ editing }: WidgetProps) {
+/** Nyx's read on the day. As a strip it is one slim line: small orb, two lines of text at most. */
+export function NyxWidget({ size, editing }: WidgetProps) {
   const { signals } = useTodaySignals();
+  const strip = size === 'strip';
   return (
-    <View style={styles.row}>
-      <NyxOrb size={44} />
-      <Text variant="bodyStrong" style={styles.line} numberOfLines={3}>
+    <View style={[styles.row, strip && styles.stripRow]}>
+      <NyxOrb size={strip ? 28 : 44} />
+      <Text
+        variant={strip ? 'body' : 'bodyStrong'}
+        style={styles.line}
+        numberOfLines={strip ? 2 : 3}
+      >
         {editing ? editLine(seed) : nyxLine(signals)}
       </Text>
     </View>
@@ -21,5 +27,6 @@ export function NyxWidget({ editing }: WidgetProps) {
 
 const styles = StyleSheet.create({
   row: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  stripRow: { gap: spacing.sm + 2, paddingRight: spacing.xl },
   line: { flex: 1 },
 });

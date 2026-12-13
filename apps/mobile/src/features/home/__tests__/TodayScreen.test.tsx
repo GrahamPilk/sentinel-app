@@ -46,7 +46,7 @@ describe('TodayScreen', () => {
     await fireEvent(screen.getByRole('button', { name: 'Tasks' }), 'longPress');
     expect(screen.getByText('Edit Today')).toBeTruthy();
 
-    await fireEvent.press(screen.getByRole('button', { name: 'Resize Tasks' }));
+    await fireEvent.press(screen.getByRole('button', { name: /^Resize Tasks/ }));
     expect(useHomeStore.getState().items.find((i) => i.kind === 'tasks')?.size).toBe('large');
 
     await fireEvent.press(screen.getByRole('button', { name: 'Remove Habits' }));

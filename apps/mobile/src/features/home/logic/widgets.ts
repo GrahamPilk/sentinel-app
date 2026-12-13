@@ -3,12 +3,15 @@ import type { IconName, Span } from '@/design-system';
 export type WidgetKind =
   'nyx' | 'tasks' | 'habits' | 'weather' | 'calendar' | 'code' | 'lift' | 'peppers';
 
-export type WidgetSize = 'small' | 'wide' | 'large';
+/** strip = a slim full-width line, like Nyx's. */
+export type WidgetSize = 'strip' | 'small' | 'wide' | 'large';
 
+/** In grid units: two columns, rows half a square tall, so a strip is one row. */
 export const SIZE_SPAN: Record<WidgetSize, Span> = {
-  small: { w: 1, h: 1 },
-  wide: { w: 2, h: 1 },
-  large: { w: 2, h: 2 },
+  strip: { w: 2, h: 1 },
+  small: { w: 1, h: 2 },
+  wide: { w: 2, h: 2 },
+  large: { w: 2, h: 4 },
 };
 
 export type WidgetInfo = {
@@ -27,7 +30,7 @@ export const WIDGETS: readonly WidgetInfo[] = [
     title: 'Nyx',
     description: 'Her read on your day.',
     icon: 'sparkles',
-    sizes: ['wide'],
+    sizes: ['strip', 'wide'],
   },
   {
     kind: 'tasks',
@@ -89,7 +92,7 @@ export type HomeItem = { id: string; kind: WidgetKind; size: WidgetSize };
 
 /** What a first-time user sees: Nyx, the weather, what's next, and a list to fill. */
 export const DEFAULT_HOME: HomeItem[] = [
-  { id: 'nyx', kind: 'nyx', size: 'wide' },
+  { id: 'nyx', kind: 'nyx', size: 'strip' },
   { id: 'weather', kind: 'weather', size: 'small' },
   { id: 'calendar', kind: 'calendar', size: 'small' },
   { id: 'tasks', kind: 'tasks', size: 'wide' },

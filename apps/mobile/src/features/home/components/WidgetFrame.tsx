@@ -1,24 +1,16 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
-import Animated, { ZoomIn } from 'react-native-reanimated';
 
-import {
-  colors,
-  Icon,
-  PressableScale,
-  radii,
-  spacing,
-  Text,
-  useJiggle,
-  type IconName,
-} from '@/design-system';
+import { colors, Icon, PressableScale, radii, spacing, Text, type IconName } from '@/design-system';
+
+import type { WidgetSize } from '../logic/widgets';
 
 type WidgetFrameProps = {
   title: string;
   icon: IconName;
+  size: WidgetSize;
   editing: boolean;
   dragging: boolean;
-  seed: number;
   /** Shown top right when not editing, such as "in 20m". */
   meta?: string;
   /** Nyx's widget gets her accent edge; everything else stays neutral. */
@@ -31,16 +23,24 @@ type WidgetFrameProps = {
   children: ReactNode;
 };
 
+const SIZE_LABEL: Record<WidgetSize, string> = {
+  strip: 'Strip',
+  small: 'Small',
+  wide: 'Wide',
+  large: 'Large',
+};
+
 /**
- * The shell every Today widget sits in. Tap to open it full screen; hold to start editing. In
- * edit mode it jiggles, shows a remove button top left and a resize button bottom right.
+ * The shell every Today widget sits in. Tap to open it full screen; hold to start editing.
+ * Edit mode is calm on purpose: nothing wobbles. The card gets a dashed edge, its content dims,
+ * and two quiet controls appear inside it: remove top right, size bottom right.
  */
 export function WidgetFrame({
   title,
   icon,
+  size,
   editing,
   dragging,
-  seed,
   meta,
   accent,
   canResize,
@@ -50,29 +50,29 @@ export function WidgetFrame({
   onResize,
   children,
 }: WidgetFrameProps) {
-  const jiggle = useJiggle(editing && !dragging, seed);
+  const strip = size === 'strip';
   return (
-    // Entering and jiggle live on separate views: both animate transform.
-    <Animated.View entering={ZoomIn.springify().damping(18)} style={styles.fill}>
-      <Animated.View style={[styles.fill, jiggle]}>
-        <PressableScale
-          containerStyle={styles.fill}
-          accessibilityRole="button"
-          accessibilityLabel={title}
-          accessibilityHint={
-            editing ? 'Hold and drag to move' : 'Opens full screen. Hold to edit Today.'
-          }
-          onPress={editing ? undefined : onOpen}
-          onLongPress={onLongPress}
-          delayLongPress={380}
-          scaleTo={editing ? 1 : 0.98}
-          style={[
-            styles.card,
-            accent && styles.accent,
-            editing && styles.editing,
-            dragging && styles.dragging,
-          ]}
-        >
+    <View style={styles.fill}>
+      <PressableScale
+        containerStyle={styles.fill}
+        accessibilityRole="button"
+        accessibilityLabel={title}
+        accessibilityHint={
+          editing ? 'Hold and drag to move' : 'Opens full screen. Hold to edit Today.'
+        }
+        onPress={editing ? undefined : onOpen}
+        onLongPress={onLongPress}
+        delayLongPress={380}
+        scaleTo={editing ? 1 : 0.98}
+        style={[
+          styles.card,
+          strip && styles.strip,
+          accent && styles.accent,
+          editing && styles.editing,
+          dragging && styles.dragging,
+        ]}
+      >
+        {strip ? null : (
           <View style={styles.header}>
             <Icon name={icon} size={13} color={accent ? colors.nyx : colors.muted} />
             <Text
@@ -89,36 +89,42 @@ export function WidgetFrame({
               </Text>
             ) : null}
           </View>
-          <View style={styles.body} pointerEvents={editing ? 'none' : 'auto'}>
-            {children}
-          </View>
-        </PressableScale>
-        {editing ? (
-          <>
+        )}
+        <View
+          style={[styles.body, editing && !dragging && styles.dimmed]}
+          pointerEvents={editing ? 'none' : 'auto'}
+        >
+          {children}
+        </View>
+      </PressableScale>
+      {editing && !dragging ? (
+        <>
+          <PressableScale
+            accessibilityRole="button"
+            accessibilityLabel={`Remove ${title}`}
+            onPress={onRemove}
+            hitSlop={10}
+            style={[styles.control, styles.remove]}
+          >
+            <Icon name="xmark" size={10} color={colors.fg} />
+          </PressableScale>
+          {canResize ? (
             <PressableScale
               accessibilityRole="button"
-              accessibilityLabel={`Remove ${title}`}
-              onPress={onRemove}
-              hitSlop={11}
-              style={[styles.badge, styles.remove]}
+              accessibilityLabel={`Resize ${title}, now ${SIZE_LABEL[size]}`}
+              onPress={onResize}
+              hitSlop={10}
+              style={[styles.control, styles.resize]}
             >
-              <View style={styles.minus} />
+              <Icon name="arrow.up.left.and.arrow.down.right" size={9} color={colors.muted} />
+              <Text variant="caption" tone="secondary">
+                {SIZE_LABEL[size]}
+              </Text>
             </PressableScale>
-            {canResize ? (
-              <PressableScale
-                accessibilityRole="button"
-                accessibilityLabel={`Resize ${title}`}
-                onPress={onResize}
-                hitSlop={11}
-                style={[styles.badge, styles.resize]}
-              >
-                <Icon name="arrow.up.left.and.arrow.down.right" size={10} color={colors.fg} />
-              </PressableScale>
-            ) : null}
-          </>
-        ) : null}
-      </Animated.View>
-    </Animated.View>
+          ) : null}
+        </>
+      ) : null}
+    </View>
   );
 }
 
@@ -134,24 +140,31 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     overflow: 'hidden',
   },
+  strip: { paddingVertical: spacing.sm, justifyContent: 'center' },
   accent: { borderLeftWidth: 2, borderLeftColor: colors.nyx },
-  editing: { borderColor: colors.lineStrong },
-  dragging: { backgroundColor: colors.panelHigh },
+  editing: { borderStyle: 'dashed', borderColor: colors.lineStrong, backgroundColor: colors.bg },
+  dragging: {
+    borderStyle: 'solid',
+    borderColor: colors.lineStrong,
+    backgroundColor: colors.panelHigh,
+  },
   header: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs + 2 },
   title: { flex: 1 },
   body: { flex: 1 },
-  badge: {
+  dimmed: { opacity: 0.35 },
+  control: {
     position: 'absolute',
-    width: 22,
-    height: 22,
-    borderRadius: 11,
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    gap: spacing.xs,
+    height: 24,
+    minWidth: 24,
+    borderRadius: 12,
     backgroundColor: colors.panelHigh,
     borderWidth: 1,
     borderColor: colors.lineStrong,
   },
-  remove: { top: -7, left: -7 },
-  resize: { bottom: -7, right: -7 },
-  minus: { width: 9, height: 1.5, backgroundColor: colors.fg },
+  remove: { top: spacing.sm, right: spacing.sm },
+  resize: { bottom: spacing.sm, right: spacing.sm, paddingHorizontal: spacing.sm },
 });

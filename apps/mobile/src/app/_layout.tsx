@@ -3,7 +3,7 @@ import { StatusBar } from 'expo-status-bar';
 import { StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
-import { colors, PressableScale, Text, useSentinelFonts } from '@/design-system';
+import { CheckButton, colors, useSentinelFonts } from '@/design-system';
 import { SessionProvider, useSession } from '@/lib/auth';
 import { QueryProvider } from '@/lib/query';
 
@@ -36,19 +36,10 @@ export default function RootLayout() {
 }
 
 function DoneButton() {
-  return (
-    <PressableScale
-      accessibilityRole="button"
-      accessibilityLabel="Done"
-      onPress={() => router.back()}
-      hitSlop={10}
-    >
-      <Text variant="bodyStrong">Done</Text>
-    </PressableScale>
-  );
+  return <CheckButton label="Done" onPress={() => router.back()} />;
 }
 
-/** Pop-out views: an iOS sheet you swipe down, with Done top right. */
+/** Pop-out views: an iOS sheet you swipe down, with a checkmark top right. */
 const sheet = {
   presentation: 'modal',
   headerShown: true,

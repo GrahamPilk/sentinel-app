@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 
 import {
+  CheckButton,
   colors,
   fontFamilies,
   Icon,
@@ -13,7 +14,6 @@ import {
   SortableGrid,
   spacing,
   Text,
-  useJiggle,
 } from '@/design-system';
 
 import { MAX_DOCK, TAB_BY_ID, type TabId, type TabInfo } from '../logic/catalog';
@@ -22,7 +22,7 @@ import { useDockStore } from '../store/dockStore';
 const DOCK_HEIGHT = 54;
 
 /**
- * The tab bar, as a home-screen dock. Hold any tab to make the dock jiggle: drag tabs to
+ * The tab bar, as a home-screen dock. Hold any tab to edit it, without any wobble: drag tabs to
  * reorder, tap the minus to take one out, or the plus to add one. Today and Settings always stay.
  */
 export function Dock({ state, navigateToTab, insets }: BottomTabBarProps) {
@@ -48,7 +48,7 @@ export function Dock({ state, navigateToTab, insets }: BottomTabBarProps) {
           style={styles.editBar}
         >
           <Text variant="caption" tone="secondary">
-            Drag to reorder · tap − to remove
+            Drag to reorder · tap × to remove
           </Text>
           <View style={styles.editActions}>
             {canAdd ? (
@@ -63,17 +63,7 @@ export function Dock({ state, navigateToTab, insets }: BottomTabBarProps) {
                 <Text variant="footnote">Add</Text>
               </PressableScale>
             ) : null}
-            <PressableScale
-              accessibilityRole="button"
-              accessibilityLabel="Done editing tabs"
-              hitSlop={7}
-              onPress={() => setEditing(false)}
-              style={[styles.pill, styles.done]}
-            >
-              <Text variant="footnote" tone="onAccent">
-                Done
-              </Text>
-            </PressableScale>
+            <CheckButton label="Done editing tabs" onPress={() => setEditing(false)} size={30} />
           </View>
         </Animated.View>
       ) : null}
@@ -137,10 +127,9 @@ function DockTab({
   onLongPress,
   onRemove,
 }: DockTabProps) {
-  const jiggle = useJiggle(editing && !dragging, index);
   const tint = active ? colors.nyx : colors.muted;
   return (
-    <Animated.View style={[styles.tabWrap, jiggle]}>
+    <View style={[styles.tabWrap, editing && !dragging && styles.tabEditing]}>
       <Pressable
         accessibilityRole="tab"
         accessibilityLabel={tab.label}
@@ -164,10 +153,10 @@ function DockTab({
           hitSlop={13}
           style={styles.minus}
         >
-          <View style={styles.minusBar} />
+          <Icon name="xmark" size={8} color={colors.fg} />
         </PressableScale>
       ) : null}
-    </Animated.View>
+    </View>
   );
 }
 
@@ -186,7 +175,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.sm,
   },
-  editActions: { flexDirection: 'row', gap: spacing.sm },
+  editActions: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   pill: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -198,17 +187,22 @@ const styles = StyleSheet.create({
     borderColor: colors.line,
     backgroundColor: colors.panel,
   },
-  done: { backgroundColor: colors.nyx, borderColor: colors.nyx },
   dock: { borderRadius: radii.md },
   dockEditing: { backgroundColor: colors.panel },
   tabWrap: { flex: 1 },
+  tabEditing: {
+    margin: 3,
+    borderRadius: radii.md,
+    borderWidth: 1,
+    borderStyle: 'dashed',
+    borderColor: colors.lineStrong,
+  },
   tab: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 3 },
   label: { fontFamily: fontFamilies.monoMedium, fontSize: 10, letterSpacing: 0.3 },
   minus: {
     position: 'absolute',
-    top: 2,
-    left: '50%',
-    marginLeft: -24,
+    top: 6,
+    right: 6,
     width: 18,
     height: 18,
     borderRadius: 9,
@@ -218,5 +212,4 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  minusBar: { width: 8, height: 1.5, backgroundColor: colors.fg },
 });

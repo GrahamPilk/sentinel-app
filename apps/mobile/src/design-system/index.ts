@@ -1,6 +1,7 @@
 export { Badge, type BadgeTone } from './components/Badge';
 export { Button, type ButtonVariant } from './components/Button';
 export { Card } from './components/Card';
+export { CheckButton } from './components/CheckButton';
 export { EmptyState } from './components/EmptyState';
 export { Icon, type IconName } from './components/Icon';
 export { ListRow } from './components/ListRow';
@@ -16,5 +17,4 @@ export { IconButton } from './components/IconButton';
 export { PressableScale } from './components/PressableScale';
 export { SegmentedControl, type Segment } from './components/SegmentedControl';
 export { SortableGrid, type SortableItem } from './components/SortableGrid';
-export { useJiggle } from './motion/useJiggle';
 export { moveItem, packGrid, type Span } from './utils/gridPack';

@@ -11,7 +11,7 @@ import {
 import { Hint } from './Hint';
 import type { WidgetProps } from './types';
 
-const COUNT = { small: 1, wide: 2, large: 6 } as const;
+const COUNT = { strip: 1, small: 1, wide: 2, large: 6 } as const;
 
 export function CalendarWidget({ size }: WidgetProps) {
   const access = useCalendarAccess();
