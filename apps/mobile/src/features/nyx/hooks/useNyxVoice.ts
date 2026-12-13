@@ -1,3 +1,4 @@
+import { requireOptionalNativeModule } from 'expo';
 import * as Speech from 'expo-speech';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSharedValue } from 'react-native-reanimated';
@@ -12,6 +13,9 @@ type SpeechRecognitionPackage = typeof import('expo-speech-recognition');
  * in Expo Go voice mode explains that it needs the Sentinel build instead of crashing.
  */
 function loadRecognition(): SpeechRecognitionPackage['ExpoSpeechRecognitionModule'] | null {
+  // Check first: requiring the package without its native half throws inside Metro and shows
+  // a red error even when caught.
+  if (!requireOptionalNativeModule('ExpoSpeechRecognition')) return null;
   try {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const pkg = require('expo-speech-recognition') as SpeechRecognitionPackage;
@@ -41,7 +45,8 @@ export function useNyxVoice({ onUtterance, handsFree }: Options) {
   const [heard, setHeard] = useState('');
   const [problem, setProblem] = useState<VoiceProblem>(null);
   const level = useSharedValue(0);
-  const recognition = useRef(loadRecognition());
+  const [module] = useState(loadRecognition);
+  const recognition = useRef(module);
   const transcript = useRef('');
   const active = useRef(false);
   const live = useRef({ onUtterance, handsFree });

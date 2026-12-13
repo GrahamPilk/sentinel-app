@@ -9,15 +9,24 @@ type PressableScaleProps = Omit<PressableProps, 'style' | 'children'> & {
   style?: StyleProp<ViewStyle>;
   /** How far it shrinks while held. */
   scaleTo?: number;
+  /** Style for the outer touch area, such as flex: 1 when it must fill its parent. */
+  containerStyle?: StyleProp<ViewStyle>;
 };
 
 /** A press that gives a small, quick squeeze instead of an opacity flash. */
-export function PressableScale({ children, style, scaleTo = 0.97, ...rest }: PressableScaleProps) {
+export function PressableScale({
+  children,
+  style,
+  scaleTo = 0.97,
+  containerStyle,
+  ...rest
+}: PressableScaleProps) {
   const scale = useSharedValue(1);
   const animated = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
   return (
     <Pressable
       {...rest}
+      style={containerStyle}
       onPressIn={(e) => {
         scale.set(withTiming(scaleTo, { duration: motion.fast }));
         rest.onPressIn?.(e);

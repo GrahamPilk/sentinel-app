@@ -52,68 +52,72 @@ export function WidgetFrame({
 }: WidgetFrameProps) {
   const jiggle = useJiggle(editing && !dragging, seed);
   return (
-    <Animated.View entering={ZoomIn.springify().damping(18)} style={[styles.fill, jiggle]}>
-      <PressableScale
-        accessibilityRole="button"
-        accessibilityLabel={title}
-        accessibilityHint={
-          editing ? 'Hold and drag to move' : 'Opens full screen. Hold to edit Today.'
-        }
-        onPress={editing ? undefined : onOpen}
-        onLongPress={onLongPress}
-        delayLongPress={380}
-        scaleTo={editing ? 1 : 0.98}
-        style={[
-          styles.card,
-          accent && styles.accent,
-          editing && styles.editing,
-          dragging && styles.dragging,
-        ]}
-      >
-        <View style={styles.header}>
-          <Icon name={icon} size={13} color={accent ? colors.nyx : colors.muted} />
-          <Text
-            variant="label"
-            tone={accent ? 'accent' : 'secondary'}
-            style={styles.title}
-            numberOfLines={1}
-          >
-            {title}
-          </Text>
-          {meta && !editing ? (
-            <Text variant="label" tone="faint" numberOfLines={1}>
-              {meta}
+    // Entering and jiggle live on separate views: both animate transform.
+    <Animated.View entering={ZoomIn.springify().damping(18)} style={styles.fill}>
+      <Animated.View style={[styles.fill, jiggle]}>
+        <PressableScale
+          containerStyle={styles.fill}
+          accessibilityRole="button"
+          accessibilityLabel={title}
+          accessibilityHint={
+            editing ? 'Hold and drag to move' : 'Opens full screen. Hold to edit Today.'
+          }
+          onPress={editing ? undefined : onOpen}
+          onLongPress={onLongPress}
+          delayLongPress={380}
+          scaleTo={editing ? 1 : 0.98}
+          style={[
+            styles.card,
+            accent && styles.accent,
+            editing && styles.editing,
+            dragging && styles.dragging,
+          ]}
+        >
+          <View style={styles.header}>
+            <Icon name={icon} size={13} color={accent ? colors.nyx : colors.muted} />
+            <Text
+              variant="label"
+              tone={accent ? 'accent' : 'secondary'}
+              style={styles.title}
+              numberOfLines={1}
+            >
+              {title}
             </Text>
-          ) : null}
-        </View>
-        <View style={styles.body} pointerEvents={editing ? 'none' : 'auto'}>
-          {children}
-        </View>
-      </PressableScale>
-      {editing ? (
-        <>
-          <PressableScale
-            accessibilityRole="button"
-            accessibilityLabel={`Remove ${title}`}
-            onPress={onRemove}
-            hitSlop={10}
-            style={[styles.badge, styles.remove]}
-          >
-            <View style={styles.minus} />
-          </PressableScale>
-          {canResize ? (
+            {meta && !editing ? (
+              <Text variant="label" tone="faint" numberOfLines={1}>
+                {meta}
+              </Text>
+            ) : null}
+          </View>
+          <View style={styles.body} pointerEvents={editing ? 'none' : 'auto'}>
+            {children}
+          </View>
+        </PressableScale>
+        {editing ? (
+          <>
             <PressableScale
               accessibilityRole="button"
-              accessibilityLabel={`Resize ${title}`}
-              onPress={onResize}
+              accessibilityLabel={`Remove ${title}`}
+              onPress={onRemove}
               hitSlop={10}
-              style={[styles.badge, styles.resize]}
+              style={[styles.badge, styles.remove]}
             >
-              <Icon name="arrow.up.left.and.arrow.down.right" size={10} color={colors.fg} />
+              <View style={styles.minus} />
             </PressableScale>
-          ) : null}
-        </>
-      ) : null}
+            {canResize ? (
+              <PressableScale
+                accessibilityRole="button"
+                accessibilityLabel={`Resize ${title}`}
+                onPress={onResize}
+                hitSlop={10}
+                style={[styles.badge, styles.resize]}
+              >
+                <Icon name="arrow.up.left.and.arrow.down.right" size={10} color={colors.fg} />
+              </PressableScale>
+            ) : null}
+          </>
+        ) : null}
+      </Animated.View>
     </Animated.View>
   );
 }
