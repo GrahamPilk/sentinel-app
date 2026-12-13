@@ -7,14 +7,22 @@ export const colors = {
   bg: '#0a0a0b',
   /** Raised surfaces. */
   panel: '#111113',
+  /** A surface on a panel: inputs, pressed rows, the dock. */
+  panelHigh: '#17171a',
   /** 1px borders. */
   line: '#232327',
+  /** A stronger border for focus and edit mode. */
+  lineStrong: '#34343a',
   /** Primary text. */
   fg: '#ececee',
   /** Secondary text. */
   muted: '#8b8b93',
+  /** Tertiary text and placeholders. */
+  faint: '#5c5c64',
   /** The one brand accent: Nyx, active and focus states. Use once per view. */
   nyx: '#f71c68',
+  /** Nyx's accent at low strength, for her chat bubbles and glows. */
+  nyxTint: '#2a0d18',
   /** Nyx's eyes and success moments only. */
   nyxMint: '#89e8b2',
   /** Status colors stay muted and clearly different from nyx. */
@@ -23,6 +31,8 @@ export const colors = {
   error: '#d06a5a',
   /** Text on a nyx-filled surface. */
   onNyx: '#ffffff',
+  /** Dims the page behind a sheet. */
+  scrim: 'rgba(0,0,0,0.6)',
   transparent: 'transparent',
 } as const;
 

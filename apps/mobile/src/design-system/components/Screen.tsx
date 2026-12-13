@@ -6,6 +6,8 @@ import { colors, gutter, spacing } from '../tokens';
 import { Text } from './Text';
 
 type ScreenProps = {
+  /** Small mono line above the title, such as the date. */
+  eyebrow?: string;
   title?: string;
   subtitle?: string;
   children: ReactNode;
@@ -16,7 +18,15 @@ type ScreenProps = {
 };
 
 /** A scrolling page with the big title, the 16px gutter and pull to refresh. */
-export function Screen({ title, subtitle, children, onRefresh, refreshing, right }: ScreenProps) {
+export function Screen({
+  eyebrow,
+  title,
+  subtitle,
+  children,
+  onRefresh,
+  refreshing,
+  right,
+}: ScreenProps) {
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <ScrollView
@@ -34,7 +44,12 @@ export function Screen({ title, subtitle, children, onRefresh, refreshing, right
         {title ? (
           <View style={styles.header}>
             <View style={styles.titles}>
-              <Text variant="title" accessibilityRole="header">
+              {eyebrow ? (
+                <Text variant="label" tone="secondary">
+                  {eyebrow}
+                </Text>
+              ) : null}
+              <Text variant="display" accessibilityRole="header">
                 {title}
               </Text>
               {subtitle ? <Text tone="secondary">{subtitle}</Text> : null}
@@ -51,6 +66,12 @@ export function Screen({ title, subtitle, children, onRefresh, refreshing, right
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
   content: { padding: gutter, gap: spacing.lg, paddingBottom: spacing.xxl * 2 },
-  header: { flexDirection: 'row', alignItems: 'flex-end', gap: spacing.md },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    gap: spacing.md,
+    paddingTop: spacing.sm,
+    paddingBottom: spacing.xs,
+  },
   titles: { flex: 1, gap: spacing.xs },
 });

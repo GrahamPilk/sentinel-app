@@ -1,7 +1,9 @@
-import { ThemeProvider as NavigationThemeProvider, DarkTheme, Stack } from 'expo-router';
+import { ThemeProvider as NavigationThemeProvider, DarkTheme, router, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { StyleSheet } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
-import { colors, useSentinelFonts } from '@/design-system';
+import { colors, PressableScale, Text, useSentinelFonts } from '@/design-system';
 import { SessionProvider, useSession } from '@/lib/auth';
 import { QueryProvider } from '@/lib/query';
 
@@ -23,13 +25,40 @@ export default function RootLayout() {
   // The native splash stays up until the first frame, so waiting here avoids a font flash.
   if (!fontsReady) return null;
   return (
-    <QueryProvider>
-      <SessionProvider>
-        <Navigation />
-      </SessionProvider>
-    </QueryProvider>
+    <GestureHandlerRootView style={styles.root}>
+      <QueryProvider>
+        <SessionProvider>
+          <Navigation />
+        </SessionProvider>
+      </QueryProvider>
+    </GestureHandlerRootView>
   );
 }
+
+function DoneButton() {
+  return (
+    <PressableScale
+      accessibilityRole="button"
+      accessibilityLabel="Done"
+      onPress={() => router.back()}
+      hitSlop={10}
+    >
+      <Text variant="bodyStrong">Done</Text>
+    </PressableScale>
+  );
+}
+
+/** Pop-out views: an iOS sheet you swipe down, with Done top right. */
+const sheet = {
+  presentation: 'modal',
+  headerShown: true,
+  title: '',
+  headerShadowVisible: false,
+  headerStyle: { backgroundColor: colors.bg },
+  headerTintColor: colors.fg,
+  headerRight: () => <DoneButton />,
+  contentStyle: { backgroundColor: colors.bg },
+} as const;
 
 function Navigation() {
   const { userId, isLoading } = useSession();
@@ -42,6 +71,13 @@ function Navigation() {
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}>
         <Stack.Protected guard={signedIn}>
           <Stack.Screen name="(tabs)" />
+          <Stack.Screen
+            name="nyx/index"
+            options={{ presentation: 'fullScreenModal', animation: 'fade_from_bottom' }}
+          />
+          <Stack.Screen name="w/[kind]" options={sheet} />
+          <Stack.Screen name="add-widget" options={sheet} />
+          <Stack.Screen name="add-tab" options={sheet} />
           <Stack.Screen
             name="nyx/[id]"
             options={{
@@ -62,3 +98,5 @@ function Navigation() {
     </NavigationThemeProvider>
   );
 }
+
+const styles = StyleSheet.create({ root: { flex: 1, backgroundColor: colors.bg } });

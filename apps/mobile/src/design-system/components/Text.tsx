@@ -2,7 +2,8 @@ import { Text as RNText, type TextProps as RNTextProps } from 'react-native';
 
 import { colors, typography, type TypographyVariant } from '../tokens';
 
-export type TextTone = 'primary' | 'secondary' | 'accent' | 'success' | 'danger' | 'onAccent';
+export type TextTone =
+  'primary' | 'secondary' | 'faint' | 'accent' | 'success' | 'danger' | 'onAccent';
 
 const toneColor: Record<TextTone, string> = {
   primary: colors.fg,
@@ -11,6 +12,7 @@ const toneColor: Record<TextTone, string> = {
   success: colors.nyxMint,
   danger: colors.error,
   onAccent: colors.onNyx,
+  faint: colors.faint,
 };
 
 export type TextProps = RNTextProps & { variant?: TypographyVariant; tone?: TextTone };

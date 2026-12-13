@@ -6,17 +6,26 @@ Built with Expo (React Native + TypeScript), iOS only. The brand, Nyx, glossary 
 
 Current state: [STATUS.md](STATUS.md). Decisions: [docs/adr](docs/adr). Shipping: [docs/release](docs/release).
 
-## v1 tabs
+## What's in it (v2)
 
-| Tab     | What it shows                                                                         | Reads                                            |
-| ------- | ------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| Today   | The Life Dashboard v0: Nyx's line for today, PCs online, training week, Peppers today | everything below                                 |
-| Code    | Your PCs running Sentinel Code, your plan, Nyx's memory and history (Pro)             | `public.devices`, `my_plan()`, `public.nyx_*`    |
-| Lift    | Talos Lift: sessions and time this week, week streak, recent workouts                 | `lift.workouts`                                  |
-| Peppers | Peppers Coaching: entries today and this week, by kind                                | `peppers.rows` (kind and time only)              |
-| You     | Account, plan, pick your tabs, support, sign out, delete account                      | `public.profiles`, `lift-delete-account` (scope) |
+**Today** is a home screen of widgets: Nyx, weather, calendar, tasks, habits, and Sentinel Code, Talos Lift and Peppers when connected. Tap a widget to pop it out full screen. Hold one to edit: drag to move, the corner button to resize (small, wide, large), minus to remove, `+ Widget` to add. Top right is the **Nyx chat / talk switch**.
 
-The app only reads in v1, and row level security limits every read to the user's own rows. A product tab hides itself while its schema isn't reachable.
+**The dock** (tab bar) works like an iPhone dock. A new account starts with Today and Settings only. Hold any tab to make it jiggle, drag to reorder, tap minus to remove, Add for more (up to five). Today and Settings always stay.
+
+| Tab or widget | What it shows                                                 | Data                                          |
+| ------------- | ------------------------------------------------------------- | --------------------------------------------- |
+| Today         | Widgets, Nyx's line, the Nyx switch                           | everything below                              |
+| Tasks, Habits | A quick list and daily habits with streaks                    | on the phone (AsyncStorage)                   |
+| Calendar      | Next two weeks from the iPhone's calendars, Google included   | iOS Calendar (EventKit)                       |
+| Weather       | Now, 24 hours, 7 days                                         | Open-Meteo with rough location, no key        |
+| Code          | PCs running Sentinel Code, plan, Nyx memory and history (Pro) | `public.devices`, `my_plan()`, `public.nyx_*` |
+| Lift          | Talos Lift week and streak                                    | `lift.workouts`                               |
+| Peppers       | Peppers entries today and this week                           | `peppers.rows` (kind and time only)           |
+| Settings      | Account, layout, Nyx, units, help, sign out, delete account   | `public.profiles`, `lift-delete-account`      |
+
+**Nyx** opens as chat or voice. Chat sends the conversation plus plain facts from this phone (time, weather, tasks, habits, calendar, products) to her cloud brain, the `nyx-chat` function in Sentinel_main (source in Sentinel-Code). Voice listens, sends when you pause, reads the answer aloud and listens again; tap the orb to stop or cut in. Voice needs a development or TestFlight build: Expo Go has no speech recognition, so it offers chat there. See [ADR 0004](docs/adr/0004-customizable-home-and-nyx.md).
+
+The app only reads product data, and row level security limits every read to the user's own rows.
 
 ## Getting started
 
@@ -48,7 +57,7 @@ Run from the repo root.
 ```
 apps/mobile/              Expo app (Expo Router, TypeScript strict)
   src/app/                Routes only. Each file re-exports a screen from a feature.
-  src/features/           One folder per feature: auth, tabs, today, code, lift, peppers, account
+  src/features/           One folder per feature: auth, home, tabs, nyx, tasks, habits, calendar, weather, preferences, code, lift, peppers, account
   src/design-system/      Brand tokens and shared UI. The only place raw hex is allowed (tokens/colors.ts).
   src/lib/                Plumbing with no UI: Supabase client, session, React Query, time, links, testing
 docs/adr/                 Decisions

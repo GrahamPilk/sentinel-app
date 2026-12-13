@@ -1,1 +1,1 @@
-export { TodayScreen as default } from '@/features/today';
+export { TodayScreen as default } from '@/features/home';

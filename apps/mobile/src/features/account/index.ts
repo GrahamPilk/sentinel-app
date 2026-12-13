@@ -1,1 +1,1 @@
-export { YouScreen } from './screens/YouScreen';
+export { SettingsScreen } from './screens/SettingsScreen';

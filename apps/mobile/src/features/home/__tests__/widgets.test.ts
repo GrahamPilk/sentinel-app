@@ -1,0 +1,35 @@
+import { packGrid } from '@/design-system/utils/gridPack';
+
+import { DEFAULT_HOME, nextSize, normalizeHome, SIZE_SPAN } from '../logic/widgets';
+
+test('resizing cycles through the sizes a widget allows', () => {
+  expect(nextSize('tasks', 'small')).toBe('wide');
+  expect(nextSize('tasks', 'wide')).toBe('large');
+  expect(nextSize('tasks', 'large')).toBe('small');
+  expect(nextSize('nyx', 'wide')).toBe('wide');
+});
+
+test('normalizeHome drops unknown and repeated widgets and fixes sizes', () => {
+  expect(
+    normalizeHome([
+      { id: 'x', kind: 'habits', size: 'small' },
+      { id: 'y', kind: 'habits', size: 'wide' },
+      { id: 'z', kind: 'nope' as never, size: 'small' },
+    ]),
+  ).toEqual([{ id: 'habits', kind: 'habits', size: 'wide' }]);
+});
+
+test('the default Today packs into a tidy grid', () => {
+  const { placed, rows } = packGrid(
+    DEFAULT_HOME.map((i) => SIZE_SPAN[i.size]),
+    2,
+  );
+  expect(placed.map((p) => [p.col, p.row])).toEqual([
+    [0, 0],
+    [0, 1],
+    [1, 1],
+    [0, 2],
+    [0, 3],
+  ]);
+  expect(rows).toBe(4);
+});

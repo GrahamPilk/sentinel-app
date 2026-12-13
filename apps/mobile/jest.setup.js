@@ -39,3 +39,38 @@ jest.mock('expo-apple-authentication', () => ({
   AppleAuthenticationScope: { FULL_NAME: 0, EMAIL: 1 },
 }));
 jest.mock('expo-symbols', () => ({ SymbolView: () => null }));
+
+// Gesture natives aren't in Jest; the library's own setup stands in. Reanimated runs in its JS
+// mode through jest.resolver.js.
+require('react-native-gesture-handler/jestSetup');
+
+jest.mock('expo-haptics', () => ({
+  impactAsync: jest.fn(),
+  selectionAsync: jest.fn(),
+  notificationAsync: jest.fn(),
+  ImpactFeedbackStyle: { Light: 'light', Medium: 'medium', Heavy: 'heavy' },
+  NotificationFeedbackType: { Success: 'success', Warning: 'warning', Error: 'error' },
+}));
+jest.mock('expo-location', () => ({
+  getForegroundPermissionsAsync: jest.fn().mockResolvedValue({ status: 'undetermined' }),
+  requestForegroundPermissionsAsync: jest.fn().mockResolvedValue({ status: 'denied' }),
+  getLastKnownPositionAsync: jest.fn().mockResolvedValue(null),
+  getCurrentPositionAsync: jest.fn(),
+  reverseGeocodeAsync: jest.fn().mockResolvedValue([]),
+  Accuracy: { Low: 2, Balanced: 3 },
+}));
+jest.mock('expo-calendar/legacy', () => ({
+  getCalendarPermissionsAsync: jest.fn().mockResolvedValue({ status: 'undetermined' }),
+  requestCalendarPermissionsAsync: jest.fn().mockResolvedValue({ status: 'denied' }),
+  getCalendarsAsync: jest.fn().mockResolvedValue([]),
+  getEventsAsync: jest.fn().mockResolvedValue([]),
+  EntityTypes: { EVENT: 'event' },
+}));
+jest.mock('expo-speech', () => ({
+  speak: jest.fn(),
+  stop: jest.fn().mockResolvedValue(undefined),
+}));
+// Not in Expo Go either: the app loads it lazily and falls back to chat.
+jest.mock('expo-speech-recognition', () => {
+  throw new Error('native module missing');
+});
