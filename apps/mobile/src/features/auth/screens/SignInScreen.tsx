@@ -46,7 +46,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   content: { padding: gutter, gap: spacing.xl, paddingTop: spacing.xxl * 2 },
   hero: { gap: spacing.md },
-  wordmark: { width: 180, height: 29 },
+  wordmark: { width: 180, height: 46 },
   divider: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   rule: { flex: 1, height: 1, backgroundColor: colors.line },
 });

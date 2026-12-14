@@ -18,6 +18,8 @@ updated: 2026-12-13
 - Nyx cloud brain `nyx-chat` (Sentinel-Code repo), deployed 2026-12-13
 - v3 (ADR 0005): no bounce or wobble, calm edit mode, Nyx strip, checkmark Done; weather charts (UV / rain); Google Calendar on the phone; habit heatmaps + auto-complete from Talos and Peppers; Lift recovery body map; Money mode goals
 
+- New Sentinel planet logo (sentinel-core b5200ef): app icon, splash, sign-in wordmark
+
 ## Not started
 
 - v1.1: live agent runs from Sentinel Code (needs a `code_events` table, a production migration)
