@@ -19,6 +19,7 @@ updated: 2026-12-13
 - v3 (ADR 0005): no bounce or wobble, calm edit mode, Nyx strip, checkmark Done; weather charts (UV / rain); Google Calendar on the phone; habit heatmaps + auto-complete from Talos and Peppers; Lift recovery body map; Money mode goals
 
 - New Sentinel planet logo (sentinel-core b5200ef): app icon, splash, sign-in wordmark
+- UI pass after the logo: planet mark + day readout on Today, floating dock, stat panels with hairline dividers, habit rows with full-width days, mini charts in Lift / Code / Habits widgets
 
 ## Not started
 

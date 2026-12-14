@@ -8,6 +8,7 @@ import {
   Screen,
   SegmentedControl,
   spacing,
+  StatRow,
   StatTile,
   Text,
 } from '@/design-system';
@@ -52,7 +53,7 @@ export function WeatherScreen() {
         </Card>
       ) : forecast ? (
         <>
-          <View style={styles.tiles}>
+          <StatRow>
             <StatTile label="Feels like" value={formatTemp(forecast.current.feelsLike)} />
             <StatTile
               label="UV now"
@@ -69,7 +70,7 @@ export function WeatherScreen() {
               value={String(Math.round(forecast.current.wind))}
               hint={tempUnit === 'F' ? 'mph' : 'km/h'}
             />
-          </View>
+          </StatRow>
           <Card label="Next 24 hours">
             <WeatherChart forecast={forecast} hours={24} height={120} detailed />
           </Card>
@@ -151,7 +152,6 @@ function RangeBar({
 }
 
 const styles = StyleSheet.create({
-  tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   temp: { width: 34, textAlign: 'right' },
   track: { width: 84, height: 4, borderRadius: 2, backgroundColor: colors.line },
   range: {

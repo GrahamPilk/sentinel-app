@@ -9,6 +9,7 @@ import {
   gutter,
   SegmentedControl,
   spacing,
+  StatRow,
   StatTile,
   Text,
 } from '@/design-system';
@@ -45,12 +46,12 @@ export function HabitDetailScreen() {
           {habit.name}
         </Text>
       </View>
-      <View style={styles.tiles}>
+      <StatRow>
         <StatTile label="Streak" value={String(streak(habit))} hint="days" emphasis />
         <StatTile label="Best" value={String(bestStreak(habit))} hint="days" />
         <StatTile label="30 days" value={`${rate}%`} hint="done" />
         <StatTile label="Total" value={String(habit.done.length)} hint="days" />
-      </View>
+      </StatRow>
       <Card label="History">
         <HabitHeatmap habit={habit} />
       </Card>
@@ -82,5 +83,4 @@ const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: colors.bg },
   content: { padding: gutter, gap: spacing.lg, paddingBottom: spacing.xxl * 2 },
   titles: { gap: spacing.xs },
-  tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
 });

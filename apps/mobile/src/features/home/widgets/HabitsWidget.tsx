@@ -1,12 +1,15 @@
 import { StyleSheet, View } from 'react-native';
 
 import { colors, Icon, PressableScale, radii, spacing, Text } from '@/design-system';
-import { isDoneOn, streak, todayProgress, useHabitsStore } from '@/features/habits';
+import { isDoneOn, lastDays, streak, todayProgress, useHabitsStore } from '@/features/habits';
 
 import { Hint } from './Hint';
 import type { WidgetProps } from './types';
 
-/** Today's habits as chips you tick right on Today, with a progress bar above. */
+/**
+ * Habits as a small readout: today's count and bar, then a row per habit with its last seven
+ * days. The last square is today; tap it to tick the habit off without leaving Today.
+ */
 export function HabitsWidget({ size }: WidgetProps) {
   const habits = useHabitsStore((s) => s.habits);
   const toggle = useHabitsStore((s) => s.toggle);
@@ -14,7 +17,8 @@ export function HabitsWidget({ size }: WidgetProps) {
   if (habits.length === 0)
     return <Hint title="No habits yet" body="Tap to start one. Streaks start tomorrow." />;
   const { done, total } = todayProgress(habits, today);
-  const shown = habits.slice(0, size === 'large' ? 12 : 4);
+  const shown = habits.slice(0, size === 'large' ? 8 : 3);
+  const week = lastDays(7, today);
 
   return (
     <View style={styles.wrap}>
@@ -26,54 +30,59 @@ export function HabitsWidget({ size }: WidgetProps) {
           <View style={[styles.fill, { width: `${total ? (done / total) * 100 : 0}%` }]} />
         </View>
       </View>
-      <View style={styles.chips}>
-        {shown.map((habit) => {
-          const on = isDoneOn(habit, today);
-          const run = streak(habit, today);
-          return (
+      {shown.map((habit) => {
+        const on = isDoneOn(habit, today);
+        const run = streak(habit, today);
+        return (
+          <View key={habit.id} style={styles.row}>
+            <Text variant="caption" style={styles.name} numberOfLines={1}>
+              {habit.name}
+            </Text>
+            <Text variant="label" tone="faint" style={styles.run}>
+              {run > 0 ? `${run}d` : ''}
+            </Text>
+            {week.slice(0, 6).map((day) => (
+              <View
+                key={day.toDateString()}
+                style={[styles.day, isDoneOn(habit, day) && styles.dayOn]}
+              />
+            ))}
             <PressableScale
-              key={habit.id}
               accessibilityRole="checkbox"
               accessibilityState={{ checked: on }}
-              accessibilityLabel={habit.name}
+              accessibilityLabel={`${habit.name}, today`}
+              hitSlop={8}
               onPress={() => toggle(habit.id, today)}
-              style={[styles.chip, on && styles.chipOn]}
+              style={[styles.today, on && styles.dayOn]}
             >
-              <Icon
-                name={on ? 'checkmark' : 'circle'}
-                size={10}
-                color={on ? colors.bg : colors.faint}
-              />
-              <Text variant="caption" style={on ? styles.onText : undefined} numberOfLines={1}>
-                {habit.name}
-                {run > 1 ? ` · ${run}` : ''}
-              </Text>
+              {on ? <Icon name="checkmark" size={9} color={colors.bg} /> : null}
             </PressableScale>
-          );
-        })}
-      </View>
+          </View>
+        );
+      })}
     </View>
   );
 }
 
+const DAY = 12;
+
 const styles = StyleSheet.create({
-  wrap: { flex: 1, gap: spacing.sm },
+  wrap: { flex: 1, gap: spacing.sm, justifyContent: 'flex-end' },
   top: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   bar: { flex: 1, height: 4, borderRadius: 2, backgroundColor: colors.line, overflow: 'hidden' },
   fill: { height: 4, backgroundColor: colors.nyxMint },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs + 2 },
-  chip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-    paddingHorizontal: spacing.sm,
-    height: 26,
-    borderRadius: radii.md,
+  row: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  name: { flex: 1 },
+  run: { width: 34, textAlign: 'right', marginRight: spacing.xs },
+  day: { width: DAY, height: DAY, borderRadius: 2, backgroundColor: colors.line },
+  dayOn: { backgroundColor: colors.nyxMint, borderColor: colors.nyxMint },
+  today: {
+    width: DAY + 6,
+    height: DAY + 6,
+    borderRadius: radii.sm,
     borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.panelHigh,
-    maxWidth: 160,
+    borderColor: colors.lineStrong,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  chipOn: { backgroundColor: colors.nyxMint, borderColor: colors.nyxMint },
-  onText: { color: colors.bg },
 });

@@ -7,6 +7,7 @@ import Animated, { FadeIn, FadeOut, LinearTransition } from 'react-native-reanim
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import {
+  BrandMark,
   Button,
   CheckButton,
   colors,
@@ -21,6 +22,7 @@ import {
 } from '@/design-system';
 import { editLine, greeting, NyxModeToggle, useNyxStore } from '@/features/nyx';
 
+import { TodayPulse } from '../components/TodayPulse';
 import { WidgetFrame } from '../components/WidgetFrame';
 import { SIZE_SPAN, WIDGET_BY_KIND, WIDGETS, type HomeItem } from '../logic/widgets';
 import { useHomeStore } from '../store/homeStore';
@@ -59,6 +61,10 @@ export function TodayScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <ScrollView contentContainerStyle={styles.content} scrollEnabled={!dragging}>
+        <View style={styles.brandRow}>
+          <BrandMark width={52} />
+          {editing ? null : <NyxModeToggle />}
+        </View>
         <View style={styles.header}>
           <View style={styles.titles}>
             <Text variant="label" tone="secondary">
@@ -72,8 +78,8 @@ export function TodayScreen() {
               {editing ? 'Edit Today' : greeting(now)}
             </Text>
           </View>
-          {editing ? null : <NyxModeToggle />}
         </View>
+        {editing ? null : <TodayPulse />}
 
         {editing ? (
           <Animated.View
@@ -179,7 +185,8 @@ export function TodayScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
   content: { padding: gutter, gap: spacing.lg, paddingBottom: spacing.xxl * 2 },
-  header: { flexDirection: 'row', alignItems: 'flex-end', gap: spacing.md, paddingTop: spacing.sm },
+  brandRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  header: { flexDirection: 'row', alignItems: 'flex-end', gap: spacing.md, marginTop: -spacing.xs },
   titles: { flex: 1, gap: spacing.xs },
   flex: { flex: 1 },
   editBar: {

@@ -2,11 +2,48 @@ import { StyleSheet, View } from 'react-native';
 
 import { colors, spacing, Text } from '@/design-system';
 import { isOnline, useDevices } from '@/features/code';
-import { formatMinutes, useLift } from '@/features/lift';
+import { formatMinutes, minutesByDay, useLift } from '@/features/lift';
 import { usePeppers } from '@/features/peppers';
 
 import { Hint } from './Hint';
 import type { WidgetProps } from './types';
+
+/** Monday to Sunday of this week as short bars, today's drawn brighter. */
+function WeekBars({ minutes, now }: { minutes: Map<string, number>; now: Date }) {
+  const monday = new Date(now);
+  monday.setHours(0, 0, 0, 0);
+  monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
+  const days = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(monday);
+    d.setDate(monday.getDate() + i);
+    return d;
+  });
+  const most = Math.max(60, ...days.map((d) => minutes.get(d.toDateString()) ?? 0));
+  return (
+    <View style={styles.bars}>
+      {days.map((d) => {
+        const m = minutes.get(d.toDateString()) ?? 0;
+        const isToday = d.toDateString() === now.toDateString();
+        return (
+          <View key={d.toDateString()} style={styles.barCol}>
+            <View style={styles.barTrack}>
+              <View
+                style={[
+                  styles.barFill,
+                  { height: `${m ? Math.max(14, (m / most) * 100) : 0}%` },
+                  isToday && styles.barToday,
+                ]}
+              />
+            </View>
+            <Text variant="label" tone={isToday ? 'primary' : 'faint'} style={styles.barDay}>
+              {'MTWTFSS'[(d.getDay() + 6) % 7]}
+            </Text>
+          </View>
+        );
+      })}
+    </View>
+  );
+}
 
 function Stat({ value, label, sub }: { value: string; label: string; sub?: string }) {
   return (
@@ -33,7 +70,23 @@ export function CodeWidget({ size }: WidgetProps) {
   if (pcs.length === 0)
     return <Hint title="No PCs yet" body="Sign in to Sentinel Code on your PC." />;
   const online = pcs.filter((d) => isOnline(d, now));
-  if (size === 'small') return <Stat value={`${online.length}/${pcs.length}`} label="PCs online" />;
+  if (size === 'small') {
+    return (
+      <View style={styles.stat}>
+        <View style={styles.leds}>
+          {pcs.slice(0, 6).map((pc) => (
+            <View key={pc.id} style={[styles.ledBig, isOnline(pc, now) && styles.ledOn]} />
+          ))}
+        </View>
+        <Text variant="data">
+          {online.length}/{pcs.length}
+        </Text>
+        <Text variant="caption" tone="secondary" numberOfLines={1}>
+          PCs online
+        </Text>
+      </View>
+    );
+  }
   return (
     <View style={styles.rows}>
       {pcs.slice(0, 3).map((pc) => (
@@ -58,11 +111,15 @@ export function LiftWidget({ size }: WidgetProps) {
   const { workoutsThisWeek, minutesThisWeek, weekStreak, last } = lift.summary;
   if (size === 'small') {
     return (
-      <Stat
-        value={String(workoutsThisWeek)}
-        label="workouts this week"
-        sub={`${weekStreak} wk streak`}
-      />
+      <View style={styles.stat}>
+        <View style={styles.liftTop}>
+          <Text variant="data">{workoutsThisWeek}</Text>
+          <Text variant="caption" tone="secondary" numberOfLines={1} style={styles.flex}>
+            this week · {weekStreak}w streak
+          </Text>
+        </View>
+        <WeekBars minutes={minutesByDay(lift.data ?? [])} now={new Date()} />
+      </View>
     );
   }
   return (
@@ -105,5 +162,24 @@ const styles = StyleSheet.create({
   pc: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   led: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.faint },
   ledOn: { backgroundColor: colors.ok },
+  leds: { flexDirection: 'row', gap: 5, marginBottom: spacing.sm },
+  ledBig: { width: 10, height: 10, borderRadius: 2, backgroundColor: colors.line },
+  liftTop: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    gap: spacing.sm,
+    marginBottom: spacing.sm,
+  },
+  bars: { flexDirection: 'row', gap: 5, height: 46 },
+  barCol: { flex: 1, gap: 3 },
+  barTrack: {
+    flex: 1,
+    justifyContent: 'flex-end',
+    borderRadius: 2,
+    backgroundColor: colors.panelHigh,
+  },
+  barFill: { borderRadius: 2, backgroundColor: colors.lineStrong },
+  barToday: { backgroundColor: colors.fg },
+  barDay: { textAlign: 'center' },
   flex: { flex: 1 },
 });

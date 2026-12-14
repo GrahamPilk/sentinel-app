@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 
-import { colors, radii, spacing } from '../tokens';
+import { colors, spacing } from '../tokens';
 import { Text } from './Text';
 
 type StatTileProps = {
@@ -12,7 +12,7 @@ type StatTileProps = {
   emphasis?: boolean;
 };
 
-/** One number with a mono label. Numbers are mono so columns line up. */
+/** One cell of a StatRow: a mono label, the number, a hint. Numbers are mono so columns line up. */
 export function StatTile({ label, value, hint, emphasis }: StatTileProps) {
   return (
     <View style={styles.tile} accessible accessibilityLabel={`${label}: ${value}`}>
@@ -23,7 +23,7 @@ export function StatTile({ label, value, hint, emphasis }: StatTileProps) {
         {value}
       </Text>
       {hint ? (
-        <Text variant="footnote" tone="secondary" numberOfLines={1}>
+        <Text variant="caption" tone="faint" numberOfLines={1}>
           {hint}
         </Text>
       ) : null}
@@ -33,13 +33,13 @@ export function StatTile({ label, value, hint, emphasis }: StatTileProps) {
 
 const styles = StyleSheet.create({
   tile: {
-    flex: 1,
-    minWidth: 140,
-    backgroundColor: colors.panel,
+    flexGrow: 1,
+    flexBasis: '50%',
     borderColor: colors.line,
-    borderWidth: StyleSheet.hairlineWidth * 2,
-    borderRadius: radii.md,
-    padding: spacing.lg,
-    gap: spacing.xs,
+    borderLeftWidth: 1,
+    borderTopWidth: 1,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.md + 2,
+    gap: spacing.xxs,
   },
 });

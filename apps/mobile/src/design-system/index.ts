@@ -21,3 +21,4 @@ export { SortableGrid, type SortableItem } from './components/SortableGrid';
 export { moveItem, packGrid, type Span } from './utils/gridPack';
 export { heatmapWeeks } from './utils/heatmap';
 export { ActivityHeatmap } from './components/ActivityHeatmap';
+export { BrandMark } from './components/BrandMark';

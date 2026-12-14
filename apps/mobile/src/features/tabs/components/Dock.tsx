@@ -19,10 +19,11 @@ import {
 import { MAX_DOCK, TAB_BY_ID, type TabId, type TabInfo } from '../logic/catalog';
 import { useDockStore } from '../store/dockStore';
 
-const DOCK_HEIGHT = 54;
+const DOCK_HEIGHT = 56;
 
 /**
- * The tab bar, as a home-screen dock. Hold any tab to edit it, without any wobble: drag tabs to
+ * The tab bar, as a home-screen dock: a panel floating above the page, the open tab sitting in
+ * its own raised chip. Hold any tab to edit it, without any wobble: drag tabs to
  * reorder, tap the minus to take one out, or the plus to add one. Today and Settings always stay.
  */
 export function Dock({ state, navigateToTab, insets }: BottomTabBarProps) {
@@ -132,7 +133,7 @@ function DockTab({
   onLongPress,
   onRemove,
 }: DockTabProps) {
-  const tint = active ? colors.nyx : colors.muted;
+  const tint = active ? colors.nyx : colors.faint;
   return (
     <View style={[styles.tabWrap, editing && !dragging && styles.tabEditing]}>
       <Pressable
@@ -145,7 +146,8 @@ function DockTab({
         delayLongPress={350}
         style={styles.tab}
       >
-        <Icon name={tab.icon} size={21} color={tint} />
+        {active && !editing ? <View style={styles.activeChip} /> : null}
+        <Icon name={tab.icon} size={20} color={tint} />
         <Text style={[styles.label, { color: tint }]} numberOfLines={1}>
           {tab.label}
         </Text>
@@ -168,9 +170,7 @@ function DockTab({
 const styles = StyleSheet.create({
   wrap: {
     backgroundColor: colors.bg,
-    borderTopWidth: 1,
-    borderTopColor: colors.line,
-    paddingHorizontal: spacing.sm,
+    paddingHorizontal: spacing.lg,
     paddingTop: spacing.xs,
   },
   editBar: {
@@ -192,8 +192,26 @@ const styles = StyleSheet.create({
     borderColor: colors.line,
     backgroundColor: colors.panel,
   },
-  dock: { borderRadius: radii.md },
-  dockEditing: { backgroundColor: colors.panel },
+  dock: {
+    borderRadius: radii.md,
+    borderWidth: 1,
+    borderColor: colors.line,
+    backgroundColor: colors.panel,
+    padding: 3,
+  },
+  dockEditing: { borderStyle: 'dashed', borderColor: colors.lineStrong },
+  activeChip: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    margin: 1,
+    borderRadius: radii.sm,
+    backgroundColor: colors.panelHigh,
+    borderWidth: 1,
+    borderColor: colors.line,
+  },
   tabWrap: { flex: 1 },
   tabEditing: {
     margin: 3,
