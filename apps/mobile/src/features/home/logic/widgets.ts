@@ -1,7 +1,16 @@
 import type { IconName, Span } from '@/design-system';
 
 export type WidgetKind =
-  'nyx' | 'tasks' | 'habits' | 'weather' | 'calendar' | 'code' | 'lift' | 'peppers' | 'money';
+  | 'nyx'
+  | 'day'
+  | 'tasks'
+  | 'habits'
+  | 'weather'
+  | 'calendar'
+  | 'code'
+  | 'lift'
+  | 'peppers'
+  | 'money';
 
 /** strip = a slim full-width line, like Nyx's. */
 export type WidgetSize = 'strip' | 'small' | 'wide' | 'large';
@@ -33,6 +42,13 @@ export const WIDGETS: readonly WidgetInfo[] = [
     description: 'Her read on your day.',
     icon: 'sparkles',
     sizes: ['strip', 'wide'],
+  },
+  {
+    kind: 'day',
+    title: 'Your day',
+    description: 'Everything you finish lights up the planet.',
+    icon: 'circle.hexagongrid',
+    sizes: ['wide', 'large'],
   },
   {
     kind: 'tasks',
@@ -103,6 +119,7 @@ export type HomeItem = { id: string; kind: WidgetKind; size: WidgetSize };
 /** What a first-time user sees: Nyx, the weather, what's next, and a list to fill. */
 export const DEFAULT_HOME: HomeItem[] = [
   { id: 'nyx', kind: 'nyx', size: 'strip' },
+  { id: 'day', kind: 'day', size: 'wide' },
   { id: 'weather', kind: 'weather', size: 'small' },
   { id: 'calendar', kind: 'calendar', size: 'small' },
   { id: 'tasks', kind: 'tasks', size: 'wide' },

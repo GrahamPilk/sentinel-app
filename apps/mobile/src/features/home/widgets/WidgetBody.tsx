@@ -1,3 +1,5 @@
+import { DayWidget } from '@/features/day';
+
 import type { WidgetKind } from '../logic/widgets';
 import { CalendarWidget } from './CalendarWidget';
 import { HabitsWidget } from './HabitsWidget';
@@ -10,6 +12,7 @@ import { WeatherWidget } from './WeatherWidget';
 
 const BODIES: Record<WidgetKind, (props: WidgetProps) => React.ReactNode> = {
   nyx: NyxWidget,
+  day: DayWidget,
   tasks: TasksWidget,
   habits: HabitsWidget,
   weather: WeatherWidget,

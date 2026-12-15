@@ -1,4 +1,4 @@
-import { LIMB, planetFrame, ringCut, STILL_POSE } from '../logic/planet';
+import { constellation, LIMB, planetFrame, ringCut, STILL_POSE } from '../planet/planet';
 
 describe('planetFrame', () => {
   it('draws the planet, its ring and the moon at the logo pose', () => {
@@ -32,5 +32,22 @@ describe('planetFrame', () => {
 
   it('cuts the planet where the ring passes in front', () => {
     expect(ringCut().split(' ')).toHaveLength(98);
+  });
+});
+
+describe('constellation', () => {
+  it('lights a connected path that grows with each thing done', () => {
+    const three = constellation(3, 7);
+    const five = constellation(5, 7);
+    expect(three).toHaveLength(3);
+    expect(five.slice(0, 3)).toEqual(three);
+  });
+
+  it('draws a different shape on a different day', () => {
+    expect(constellation(4, 1)).not.toEqual(constellation(4, 2));
+  });
+
+  it('lights nothing when nothing is done', () => {
+    expect(constellation(0, 3)).toEqual([]);
   });
 });

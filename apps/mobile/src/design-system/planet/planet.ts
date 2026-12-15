@@ -41,6 +41,12 @@ export type PlanetFrame = {
   backDots: string;
   ringFront: string;
   ringBack: string;
+  /** The day's constellation: lit points, the lines between them, and their glow. */
+  litDots: string;
+  litLines: string;
+  litHalos: string;
+  /** Lit points on the far side, shown faintly through the planet. */
+  litBack: string;
   /** x, y, radius, 1 in front of the planet or 0 behind, opacity. */
   moon: [number, number, number, number, number];
 };
@@ -94,8 +100,11 @@ export function planetFrame(
   moonAngle: number,
   ringShift: number,
   energy: number,
+  lit: readonly number[] = [],
 ): PlanetFrame {
   'worklet';
+  const isLit: boolean[] = new Array(PLANET_POINTS.length).fill(false);
+  for (let i = 0; i < lit.length; i++) isLit[lit[i]!] = true;
   const count = PLANET_POINTS.length;
   const px: number[] = new Array(count);
   const py: number[] = new Array(count);
@@ -119,6 +128,7 @@ export function planetFrame(
 
   const lines = LINE_STEPS.map(() => '');
   let backLines = '';
+  let litLines = '';
   const boost = 1 + 0.7 * energy;
   for (let e = 0; e < PLANET_EDGES.length; e++) {
     const edge = PLANET_EDGES[e]!;
@@ -127,13 +137,17 @@ export function planetFrame(
     const o = LINE * Math.min(po[i]!, po[j]!) * 1.15 * boost;
     if (o < 0.012) continue;
     const seg = `M${n3(px[i]!)} ${n3(py[i]!)}L${n3(px[j]!)} ${n3(py[j]!)}`;
-    if ((pz[i]! + pz[j]!) / 2 >= -0.06) lines[step(o, LINE_STEPS)] += seg;
+    if (isLit[i] && isLit[j] && (pz[i]! + pz[j]!) / 2 >= -0.06) litLines += seg;
+    else if ((pz[i]! + pz[j]!) / 2 >= -0.06) lines[step(o, LINE_STEPS)] += seg;
     else backLines += seg;
   }
 
   const dots = DOT_STEPS.map(() => '');
   let backDots = '';
   let halos = '';
+  let litDots = '';
+  let litHalos = '';
+  let litBack = '';
   const swell = 1 + 0.55 * energy;
   for (let i = 0; i < count; i++) {
     const o = po[i]!;
@@ -144,7 +158,13 @@ export function planetFrame(
     const r =
       DOT * pk[i]! * (0.75 + 0.25 * Math.max(0, z)) * (0.8 + 0.35 * land) * (front ? swell : 0.8);
     if (!front) {
-      backDots += dot(px[i]!, py[i]!, r);
+      if (isLit[i]) litBack += dot(px[i]!, py[i]!, r * 1.2);
+      else backDots += dot(px[i]!, py[i]!, r);
+      continue;
+    }
+    if (isLit[i]) {
+      litDots += dot(px[i]!, py[i]!, r * 1.35);
+      litHalos += dot(px[i]!, py[i]!, r * 3.4);
       continue;
     }
     dots[step(Math.min(1, o * boost), DOT_STEPS)] += dot(px[i]!, py[i]!, r);
@@ -167,7 +187,20 @@ export function planetFrame(
   const behind = m[2] < 0 && Math.hypot(m[0], m[1]) < LIMB + MOON * 0.6;
   const moon: PlanetFrame['moon'] = [m[0], m[1], MOON * m[3], m[2] >= 0 ? 1 : 0, behind ? 0 : 1];
 
-  return { lines, dots, halos, backLines, backDots, ringFront, ringBack, moon };
+  return {
+    lines,
+    dots,
+    halos,
+    backLines,
+    backDots,
+    ringFront,
+    ringBack,
+    litDots,
+    litLines,
+    litHalos,
+    litBack,
+    moon,
+  };
 }
 
 /** Where the ring passes in front, the planet is cut away so the ring reads cleanly. */
@@ -182,4 +215,48 @@ export function ringCut(): string {
     inner.unshift(`${n3(n[0])},${n3(n[1])}`);
   }
   return [...outer, ...inner].join(' ');
+}
+
+/**
+ * Which points light up for a day with `count` things done: a connected path through the
+ * network, walked breadth-first from a starting point that changes every day, so each day draws
+ * its own constellation and every new thing done extends it.
+ */
+export function constellation(count: number, daySeed: number): number[] {
+  const total = PLANET_POINTS.length;
+  if (count <= 0) return [];
+  const neighbours: number[][] = Array.from({ length: total }, () => []);
+  for (const [a, b] of PLANET_EDGES) {
+    neighbours[a]!.push(b);
+    neighbours[b]!.push(a);
+  }
+  // Start on land, where the points are dense and the shape reads.
+  const landPoints = PLANET_LAND.map((l, i) => (l > 0.6 ? i : -1)).filter((i) => i >= 0);
+  const start = landPoints[Math.abs(Math.floor(daySeed)) % landPoints.length] ?? 0;
+  const order: number[] = [start];
+  const seen = new Set(order);
+  for (let k = 0; k < order.length && order.length < count; k++) {
+    for (const next of neighbours[order[k]!]!) {
+      if (order.length >= count) break;
+      if (!seen.has(next)) {
+        seen.add(next);
+        order.push(next);
+      }
+    }
+  }
+  return order;
+}
+
+/** The spin that turns these points (their middle) straight toward the viewer. */
+export function facingSpin(points: readonly number[]): number {
+  let x = 0;
+  let z = 0;
+  for (const i of points) {
+    const p = PLANET_POINTS[i];
+    if (p) {
+      x += p[0];
+      z += p[2];
+    }
+  }
+  return x === 0 && z === 0 ? STILL_POSE.spin : -Math.atan2(x, z);
 }

@@ -28,9 +28,10 @@ test('the default Today packs into a tidy grid', () => {
   expect(placed.map((p) => [p.col, p.row])).toEqual([
     [0, 0],
     [0, 1],
-    [1, 1],
     [0, 3],
+    [1, 3],
     [0, 5],
+    [0, 7],
   ]);
-  expect(rows).toBe(7);
+  expect(rows).toBe(9);
 });

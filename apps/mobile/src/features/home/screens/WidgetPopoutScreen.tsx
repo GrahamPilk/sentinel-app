@@ -2,6 +2,7 @@ import { Redirect, useLocalSearchParams } from 'expo-router';
 
 import { CalendarScreen } from '@/features/calendar';
 import { CodeScreen } from '@/features/code';
+import { DayScreen } from '@/features/day';
 import { HabitsScreen } from '@/features/habits';
 import { isWidgetKind, type WidgetKind } from '../logic/widgets';
 import { LiftScreen } from '@/features/lift';
@@ -11,6 +12,7 @@ import { TasksScreen } from '@/features/tasks';
 import { WeatherScreen } from '@/features/weather';
 
 const SCREENS: Record<Exclude<WidgetKind, 'nyx'>, () => React.ReactNode> = {
+  day: DayScreen,
   tasks: TasksScreen,
   habits: HabitsScreen,
   calendar: CalendarScreen,

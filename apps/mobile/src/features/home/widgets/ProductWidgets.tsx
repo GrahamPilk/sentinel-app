@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 
-import { colors, spacing, Text } from '@/design-system';
+import { colors, Loading, spacing, Text } from '@/design-system';
 import { isOnline, useDevices } from '@/features/code';
 import { formatMinutes, minutesByDay, useLift } from '@/features/lift';
 import { usePeppers } from '@/features/peppers';
@@ -66,7 +66,7 @@ export function CodeWidget({ size }: WidgetProps) {
   const now = new Date();
   const pcs = devices.data ?? [];
   if (!devices.data)
-    return <Hint title={devices.isError ? 'Can’t reach Sentinel Code' : 'Looking for PCs'} />;
+    return devices.isError ? <Hint title="Can’t reach Sentinel Code" /> : <Loading size={40} />;
   if (pcs.length === 0)
     return <Hint title="No PCs yet" body="Sign in to Sentinel Code on your PC." />;
   const online = pcs.filter((d) => isOnline(d, now));
@@ -107,7 +107,7 @@ export function CodeWidget({ size }: WidgetProps) {
 export function LiftWidget({ size }: WidgetProps) {
   const lift = useLift();
   if (lift.connected === false) return <Hint title="Talos Lift isn’t connected" />;
-  if (!lift.summary) return <Hint title="Loading your week" />;
+  if (!lift.summary) return <Loading size={40} />;
   const { workoutsThisWeek, minutesThisWeek, weekStreak, last } = lift.summary;
   if (size === 'small') {
     return (
@@ -137,7 +137,7 @@ export function LiftWidget({ size }: WidgetProps) {
 export function PeppersWidget({ size }: WidgetProps) {
   const peppers = usePeppers();
   if (peppers.connected === false) return <Hint title="Peppers isn’t connected yet" />;
-  if (!peppers.summary) return <Hint title="Loading" />;
+  if (!peppers.summary) return <Loading size={40} />;
   const { today, week, byDomain } = peppers.summary;
   if (size === 'small')
     return <Stat value={String(today)} label="logged today" sub={`${week} this week`} />;

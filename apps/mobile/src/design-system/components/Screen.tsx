@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { PlanetSpinner } from '../planet/Planet';
 import { colors, gutter, spacing } from '../tokens';
 import { Text } from './Text';
 
@@ -36,11 +37,17 @@ export function Screen({
             <RefreshControl
               refreshing={refreshing ?? false}
               onRefresh={onRefresh}
-              tintColor={colors.muted}
+              // The planet below stands in for the system spinner.
+              tintColor={colors.transparent}
             />
           ) : undefined
         }
       >
+        {refreshing ? (
+          <View style={styles.spinner}>
+            <PlanetSpinner size={44} label="Refreshing" />
+          </View>
+        ) : null}
         {title ? (
           <View style={styles.header}>
             <View style={styles.titles}>
@@ -74,4 +81,5 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.xs,
   },
   titles: { flex: 1, gap: spacing.xs },
+  spinner: { alignItems: 'center', marginBottom: -spacing.sm },
 });

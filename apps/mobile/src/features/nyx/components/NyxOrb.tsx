@@ -12,9 +12,7 @@ import Animated, {
   type SharedValue,
 } from 'react-native-reanimated';
 
-import { colors } from '@/design-system';
-
-import { PlanetOrb } from './PlanetOrb';
+import { colors, Planet, type PlanetMotion } from '@/design-system';
 
 /* The Sentinel mark in its dark colours (sentinel-core brand/logo), so Nyx reads as the logo inverted. */
 const markIcon = require('../../../../assets/nyx-mark.png');
@@ -23,7 +21,7 @@ const markSmall = require('../../../../assets/nyx-mark-small.png');
 /** At this size and up, Nyx is the full turning planet rather than the badge. */
 const PLANET_FROM = 120;
 
-export type OrbState = 'idle' | 'listening' | 'thinking' | 'speaking';
+export type OrbState = PlanetMotion;
 
 type NyxOrbProps = {
   size: number;
@@ -39,7 +37,7 @@ type NyxOrbProps = {
  * still under Reduce Motion.
  */
 export function NyxOrb({ size, state = 'idle', level }: NyxOrbProps) {
-  if (size >= PLANET_FROM) return <PlanetOrb size={size} state={state} level={level} />;
+  if (size >= PLANET_FROM) return <Planet size={size} state={state} level={level} />;
   return <NyxBadge size={size} state={state} level={level} />;
 }
 
