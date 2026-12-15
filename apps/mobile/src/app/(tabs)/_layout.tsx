@@ -1,6 +1,7 @@
 import { Tabs } from 'expo-router/js-tabs';
 
 import { colors } from '@/design-system';
+import { useBriefLinks } from '@/features/brief';
 import { useHabitAutoSync } from '@/features/habits';
 import { Dock, TABS } from '@/features/tabs';
 
@@ -10,6 +11,7 @@ import { Dock, TABS } from '@/features/tabs';
  */
 export default function TabLayout() {
   useHabitAutoSync();
+  useBriefLinks();
   return (
     <Tabs
       tabBar={(props) => <Dock {...props} />}

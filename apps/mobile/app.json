@@ -65,7 +65,8 @@
           "speechRecognitionPermission": "Sentinel turns what you say to Nyx into text on your iPhone."
         }
       ],
-      "expo-secure-store"
+      "expo-secure-store",
+      "expo-notifications"
     ],
     "experiments": {
       "typedRoutes": true

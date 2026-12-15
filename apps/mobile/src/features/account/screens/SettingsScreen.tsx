@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { Alert, Linking } from 'react-native';
+import { Alert, Linking, StyleSheet, View } from 'react-native';
 
 import {
   Badge,
@@ -9,8 +9,17 @@ import {
   Screen,
   SegmentedControl,
   Text,
+  TextField,
   Toggle,
+  spacing,
 } from '@/design-system';
+import {
+  BRIEF_PROMPT_MAX,
+  DEFAULT_BRIEF_PROMPT,
+  formatTime,
+  scheduleBrief,
+  shiftTime,
+} from '@/features/brief';
 import { useCalendarAccess, useDisconnectGoogle } from '@/features/calendar';
 import { hasNyxSync, planLabel, usePlan } from '@/features/code';
 import { useHomeStore } from '@/features/home';
@@ -42,7 +51,25 @@ export function SettingsScreen() {
   const clearNyx = useNyxStore((s) => s.clear);
   const messageCount = useNyxStore((s) => s.messages.length);
 
+  const brief = usePreferences((s) => s.brief);
   const email = session?.user.email ?? '';
+
+  // Every change to the brief reschedules its notification on the phone.
+  const updateBrief = async (patch: Partial<typeof brief>) => {
+    usePreferences.getState().setBrief(patch);
+    const ok = await scheduleBrief(usePreferences.getState().brief);
+    if (!ok) {
+      usePreferences.getState().setBrief({ enabled: false });
+      Alert.alert(
+        'Notifications are off for Sentinel',
+        'Turn them on in Settings > Notifications > Sentinel to get your morning brief.',
+        [
+          { text: 'Not now', style: 'cancel' },
+          { text: 'Open Settings', onPress: () => void Linking.openSettings() },
+        ],
+      );
+    }
+  };
 
   const confirmReset = () =>
     Alert.alert(
@@ -155,6 +182,77 @@ export function SettingsScreen() {
         />
       </Card>
 
+      <Card label="Morning brief" flush>
+        <ListRow
+          first
+          title="Morning brief from Nyx"
+          subtitle="A notification each morning; tap it and she reads you your day"
+          right={
+            <Toggle
+              label="Morning brief"
+              value={brief.enabled}
+              onValueChange={(enabled) => void updateBrief({ enabled })}
+            />
+          }
+        />
+        {brief.enabled ? (
+          <>
+            <ListRow
+              title="Time"
+              detail={formatTime(brief.hour, brief.minute)}
+              right={
+                <View style={styles.stepper}>
+                  <Button
+                    label="−15m"
+                    variant="secondary"
+                    onPress={() => void updateBrief(shiftTime(brief.hour, brief.minute, -15))}
+                  />
+                  <Button
+                    label="+15m"
+                    variant="secondary"
+                    onPress={() => void updateBrief(shiftTime(brief.hour, brief.minute, 15))}
+                  />
+                </View>
+              }
+            />
+            <ListRow
+              title="Read it aloud"
+              right={
+                <Toggle
+                  label="Read the brief aloud"
+                  value={brief.readAloud}
+                  onValueChange={(readAloud) => void updateBrief({ readAloud })}
+                />
+              }
+            />
+            <View style={styles.prompt}>
+              <TextField
+                label="What to ask Nyx"
+                placeholder={DEFAULT_BRIEF_PROMPT}
+                value={brief.prompt}
+                onChangeText={(prompt) => usePreferences.getState().setBrief({ prompt })}
+                maxLength={BRIEF_PROMPT_MAX}
+                multiline
+              />
+              <Text variant="caption" tone="faint">
+                Leave it blank for the standard brief. Nyx also sees today’s weather, calendar,
+                tasks, habits and training.
+              </Text>
+            </View>
+            <ListRow title="Hear it now" onPress={() => router.push('/brief')} />
+          </>
+        ) : null}
+      </Card>
+
+      <Card label="Siri" flush>
+        <ListRow
+          first
+          title="Siri & Shortcuts"
+          subtitle="“Hey Siri, ask Nyx” and more: set up in a minute"
+          onPress={() => router.push('/siri')}
+        />
+      </Card>
+
       <Card
         label="Calendar"
         right={
@@ -238,3 +336,8 @@ export function SettingsScreen() {
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  stepper: { flexDirection: 'row', gap: spacing.xs },
+  prompt: { paddingHorizontal: spacing.lg, paddingVertical: spacing.md, gap: spacing.xs },
+});

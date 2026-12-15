@@ -4,6 +4,23 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 
 export type TempUnit = 'F' | 'C';
 
+/** The morning brief from Nyx (see features/brief). */
+export type BriefPreferences = {
+  enabled: boolean;
+  hour: number;
+  minute: number;
+  prompt: string;
+  readAloud: boolean;
+};
+
+export const DEFAULT_BRIEF_PREFERENCES: BriefPreferences = {
+  enabled: false,
+  hour: 7,
+  minute: 30,
+  prompt: '',
+  readAloud: true,
+};
+
 /** Where Calendar reads from: Google directly, or the iPhone's own calendars. */
 export type CalendarSource = 'google' | 'apple';
 
@@ -21,6 +38,8 @@ type PreferencesState = {
   /** Fun mode for money: goals on Today and a Goals tab. */
   moneyMode: boolean;
   setMoneyMode: (on: boolean) => void;
+  brief: BriefPreferences;
+  setBrief: (patch: Partial<BriefPreferences>) => void;
 };
 
 export const usePreferences = create<PreferencesState>()(
@@ -32,7 +51,17 @@ export const usePreferences = create<PreferencesState>()(
       setCalendarSource: (calendarSource) => set({ calendarSource }),
       moneyMode: false,
       setMoneyMode: (moneyMode) => set({ moneyMode }),
+      brief: DEFAULT_BRIEF_PREFERENCES,
+      setBrief: (patch) => set((s) => ({ brief: { ...s.brief, ...patch } })),
     }),
-    { name: 'sentinel.preferences', storage: createJSONStorage(() => AsyncStorage) },
+    {
+      name: 'sentinel.preferences',
+      storage: createJSONStorage(() => AsyncStorage),
+      // Older saves have no brief: fill in its defaults.
+      merge: (stored, current) => {
+        const saved = (stored ?? {}) as Partial<PreferencesState>;
+        return { ...current, ...saved, brief: { ...DEFAULT_BRIEF_PREFERENCES, ...saved.brief } };
+      },
+    },
   ),
 );
