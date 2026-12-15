@@ -3,27 +3,7 @@ import type { CalendarEvent } from './calendar';
 /** The one Google scope the app asks for: read calendars and events, nothing else. */
 export const GOOGLE_CALENDAR_SCOPE = 'https://www.googleapis.com/auth/calendar.readonly';
 
-export const googleDiscovery = {
-  authorizationEndpoint: 'https://accounts.google.com/o/oauth2/v2/auth',
-  tokenEndpoint: 'https://oauth2.googleapis.com/token',
-  revocationEndpoint: 'https://oauth2.googleapis.com/revoke',
-};
-
-/**
- * An iOS OAuth client id looks like 123-abc.apps.googleusercontent.com; Google sends the user
- * back to the reversed id as a URL scheme.
- */
-export function googleRedirectUri(clientId: string): string {
-  const reversed = clientId.split('.').reverse().join('.');
-  return `${reversed}:/oauthredirect`;
-}
-
-export type GoogleTokens = { accessToken: string; refreshToken: string | null; expiresAt: number };
-
-/** Refresh a minute early so a request never goes out with a token about to expire. */
-export function needsRefresh(tokens: GoogleTokens, now = Date.now()): boolean {
-  return tokens.expiresAt - 60_000 <= now;
-}
+export { googleRedirectUri, needsRefresh } from '@/lib/google/oauth';
 
 type GoogleCalendarItem = {
   id: string;

@@ -22,9 +22,21 @@ import {
 } from '@/features/brief';
 import { useCalendarAccess, useDisconnectGoogle } from '@/features/calendar';
 import { hasNyxSync, planLabel, usePlan } from '@/features/code';
+import {
+  isAppleHealthAvailable,
+  useConnectAppleHealth,
+  useConnectGoogleHealth,
+  useDisconnectGoogleHealth,
+  useHealthConnection,
+} from '@/features/health';
 import { useHomeStore } from '@/features/home';
 import { useNyxStore } from '@/features/nyx';
-import { usePreferences, type CalendarSource, type TempUnit } from '@/features/preferences';
+import {
+  usePreferences,
+  type CalendarSource,
+  type HealthSource,
+  type TempUnit,
+} from '@/features/preferences';
 import { useDockStore } from '@/features/tabs';
 import { useSession } from '@/lib/auth';
 
@@ -52,6 +64,12 @@ export function SettingsScreen() {
   const messageCount = useNyxStore((s) => s.messages.length);
 
   const brief = usePreferences((s) => s.brief);
+  const healthSource = usePreferences((s) => s.healthSource);
+  const setHealthSource = usePreferences((s) => s.setHealthSource);
+  const healthConnection = useHealthConnection();
+  const connectApple = useConnectAppleHealth();
+  const connectGoogleHealth = useConnectGoogleHealth();
+  const disconnectGoogleHealth = useDisconnectGoogleHealth();
   const email = session?.user.email ?? '';
 
   // Every change to the brief reschedules its notification on the phone.
@@ -280,6 +298,70 @@ export function SettingsScreen() {
             loading={disconnectGoogle.isPending}
             onPress={() => disconnectGoogle.mutate()}
           />
+        ) : null}
+      </Card>
+
+      <Card
+        label="Health"
+        right={
+          <SegmentedControl<HealthSource>
+            segments={[
+              { value: 'off', label: 'Off' },
+              { value: 'apple', label: 'Apple' },
+              { value: 'google', label: 'Google' },
+            ]}
+            value={healthSource}
+            onChange={(source) => {
+              setHealthSource(source);
+              // Apple's permission sheet comes up as soon as Apple is picked.
+              if (source === 'apple' && isAppleHealthAvailable()) connectApple.mutate();
+            }}
+          />
+        }
+      >
+        <Text variant="footnote" tone="secondary">
+          {healthSource === 'off'
+            ? 'Read sleep, steps, resting heart rate and HRV for a daily readiness score on Lift and Today. Read only; it stays on your phone.'
+            : healthSource === 'apple'
+              ? isAppleHealthAvailable()
+                ? 'Reading Apple Health. To change what Sentinel can see, use the Health app > Sharing > Apps > Sentinel.'
+                : 'Apple Health needs the Sentinel app build, not Expo Go.'
+              : healthConnection.data
+                ? 'Reading Google Health (Fitbit, Pixel Watch), read-only.'
+                : connectGoogleHealth.configured
+                  ? 'Connect the Google account your Fitbit or Pixel Watch uses.'
+                  : 'This build has no Google client set up.'}
+        </Text>
+        {healthSource === 'apple' && isAppleHealthAvailable() ? (
+          <Button
+            label="Allow Apple Health"
+            variant="secondary"
+            loading={connectApple.isPending}
+            onPress={() => connectApple.mutate()}
+          />
+        ) : null}
+        {healthSource === 'google' && connectGoogleHealth.configured ? (
+          healthConnection.data ? (
+            <Button
+              label="Disconnect Google Health"
+              variant="secondary"
+              loading={disconnectGoogleHealth.isPending}
+              onPress={() => disconnectGoogleHealth.mutate()}
+            />
+          ) : (
+            <Button
+              label="Connect Google Health"
+              variant="secondary"
+              disabled={!connectGoogleHealth.ready}
+              loading={connectGoogleHealth.busy}
+              onPress={connectGoogleHealth.connect}
+            />
+          )
+        ) : null}
+        {connectApple.error || connectGoogleHealth.error ? (
+          <Text variant="footnote" tone="danger">
+            {connectApple.error?.message ?? connectGoogleHealth.error}
+          </Text>
         ) : null}
       </Card>
 

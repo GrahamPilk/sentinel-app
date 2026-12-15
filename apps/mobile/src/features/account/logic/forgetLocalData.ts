@@ -1,4 +1,5 @@
 import { disconnectGoogle } from '@/features/calendar';
+import { googleHealth } from '@/features/health';
 import { useHabitsStore } from '@/features/habits';
 import { useHomeStore } from '@/features/home';
 import { useMoneyStore } from '@/features/money';
@@ -27,5 +28,10 @@ export async function forgetLocalData(): Promise<void> {
     await disconnectGoogle();
   } catch {
     // The keychain entry is removed before the revoke call; a failed revoke still leaves the phone clean.
+  }
+  try {
+    await googleHealth.disconnect();
+  } catch {
+    // Same as above.
   }
 }

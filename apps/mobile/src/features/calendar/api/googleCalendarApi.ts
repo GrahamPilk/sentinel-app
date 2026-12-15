@@ -1,84 +1,13 @@
-import { exchangeCodeAsync, refreshAsync, revokeAsync } from 'expo-auth-session';
-import * as SecureStore from 'expo-secure-store';
+import { googleGrant } from '@/lib/google';
 
 import type { CalendarEvent } from '../logic/calendar';
-import {
-  googleDiscovery,
-  googleRedirectUri,
-  needsRefresh,
-  parseGoogleEvents,
-  visibleCalendars,
-  type GoogleTokens,
-} from '../logic/google';
+import { parseGoogleEvents, visibleCalendars } from '../logic/google';
 
-/** Public by design: an iOS OAuth client has no secret. Empty when this build has none. */
-export const googleClientId = process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID ?? '';
+export const googleCalendar = googleGrant('sentinel.google.calendar', 'Google Calendar');
 
-const TOKENS_KEY = 'sentinel.google.calendar';
-
-async function readTokens(): Promise<GoogleTokens | null> {
-  const raw = await SecureStore.getItemAsync(TOKENS_KEY);
-  return raw ? (JSON.parse(raw) as GoogleTokens) : null;
-}
-
-async function saveTokens(tokens: GoogleTokens) {
-  await SecureStore.setItemAsync(TOKENS_KEY, JSON.stringify(tokens));
-}
-
-export async function isGoogleConnected(): Promise<boolean> {
-  return (await readTokens()) !== null;
-}
-
-/** Finishes the sign-in: trades the one-time code (with its PKCE verifier) for tokens. */
-export async function completeGoogleSignIn(code: string, codeVerifier: string) {
-  const result = await exchangeCodeAsync(
-    {
-      clientId: googleClientId,
-      code,
-      redirectUri: googleRedirectUri(googleClientId),
-      extraParams: { code_verifier: codeVerifier },
-    },
-    googleDiscovery,
-  );
-  await saveTokens({
-    accessToken: result.accessToken,
-    refreshToken: result.refreshToken ?? null,
-    expiresAt: Date.now() + (result.expiresIn ?? 3600) * 1000,
-  });
-}
-
-export async function disconnectGoogle() {
-  const tokens = await readTokens();
-  await SecureStore.deleteItemAsync(TOKENS_KEY);
-  if (tokens) {
-    try {
-      await revokeAsync(
-        { token: tokens.refreshToken ?? tokens.accessToken, clientId: googleClientId },
-        googleDiscovery,
-      );
-    } catch {
-      // Already gone on Google's side; the local copy is deleted either way.
-    }
-  }
-}
-
-async function accessToken(): Promise<string> {
-  const tokens = await readTokens();
-  if (!tokens) throw new Error('Google Calendar is not connected.');
-  if (!needsRefresh(tokens)) return tokens.accessToken;
-  if (!tokens.refreshToken) throw new Error('Google sign-in expired. Connect again.');
-  const fresh = await refreshAsync(
-    { clientId: googleClientId, refreshToken: tokens.refreshToken },
-    googleDiscovery,
-  );
-  const next = {
-    accessToken: fresh.accessToken,
-    refreshToken: fresh.refreshToken ?? tokens.refreshToken,
-    expiresAt: Date.now() + (fresh.expiresIn ?? 3600) * 1000,
-  };
-  await saveTokens(next);
-  return next.accessToken;
-}
+export const isGoogleConnected = googleCalendar.isConnected;
+export const disconnectGoogle = googleCalendar.disconnect;
+const accessToken = googleCalendar.accessToken;
 
 async function getJson<T>(url: string, token: string): Promise<T> {
   const response = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });

@@ -10,7 +10,8 @@ export type WidgetKind =
   | 'code'
   | 'lift'
   | 'peppers'
-  | 'money';
+  | 'money'
+  | 'health';
 
 /** strip = a slim full-width line, like Nyx's. */
 export type WidgetSize = 'strip' | 'small' | 'wide' | 'large';
@@ -85,6 +86,13 @@ export const WIDGETS: readonly WidgetInfo[] = [
     icon: 'desktopcomputer',
     sizes: ['small', 'wide'],
     product: 'code',
+  },
+  {
+    kind: 'health',
+    title: 'Readiness',
+    description: 'Sleep, HRV and resting heart rate from Apple or Google Health.',
+    icon: 'heart.text.square',
+    sizes: ['small', 'wide'],
   },
   {
     kind: 'lift',

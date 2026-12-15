@@ -24,6 +24,9 @@ export const DEFAULT_BRIEF_PREFERENCES: BriefPreferences = {
 /** Where Calendar reads from: Google directly, or the iPhone's own calendars. */
 export type CalendarSource = 'google' | 'apple';
 
+/** Where health numbers come from (see features/health). Off until picked. */
+export type HealthSource = 'off' | 'apple' | 'google';
+
 /** Fahrenheit in the US and a few others, Celsius everywhere else. */
 export function defaultTempUnit(locale: string): TempUnit {
   const region = locale.split(/[-_]/)[1]?.toUpperCase();
@@ -38,6 +41,8 @@ type PreferencesState = {
   /** Fun mode for money: goals on Today and a Goals tab. */
   moneyMode: boolean;
   setMoneyMode: (on: boolean) => void;
+  healthSource: HealthSource;
+  setHealthSource: (source: HealthSource) => void;
   brief: BriefPreferences;
   setBrief: (patch: Partial<BriefPreferences>) => void;
 };
@@ -51,6 +56,8 @@ export const usePreferences = create<PreferencesState>()(
       setCalendarSource: (calendarSource) => set({ calendarSource }),
       moneyMode: false,
       setMoneyMode: (moneyMode) => set({ moneyMode }),
+      healthSource: 'off',
+      setHealthSource: (healthSource) => set({ healthSource }),
       brief: DEFAULT_BRIEF_PREFERENCES,
       setBrief: (patch) => set((s) => ({ brief: { ...s.brief, ...patch } })),
     }),

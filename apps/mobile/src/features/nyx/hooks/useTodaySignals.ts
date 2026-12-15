@@ -1,6 +1,7 @@
 import { startsIn, useUpcomingEvents } from '@/features/calendar';
 import { isOnline, useDevices } from '@/features/code';
 import { todayProgress, useHabitsStore } from '@/features/habits';
+import { formatSleep, useHealth } from '@/features/health';
 import { useLift } from '@/features/lift';
 import { usePeppers } from '@/features/peppers';
 import { taskCounts, useTasksStore } from '@/features/tasks';
@@ -21,6 +22,7 @@ export function useTodaySignals() {
   const habits = useHabitsStore((s) => s.habits);
   const events = useUpcomingEvents(2);
   const weather = useWeather();
+  const health = useHealth();
 
   const pcs = devices.data ?? [];
   const liftSummary = lift.connected !== false ? lift.summary : null;
@@ -51,6 +53,15 @@ export function useTodaySignals() {
     facts.push(
       `Weather${w.place ? ` in ${w.place}` : ''}: ${formatTemp(w.current.temp)}, ${describeWeather(w.current.code).label.toLowerCase()}`,
     );
+  }
+  if (health.summary) {
+    const { today, readiness } = health.summary;
+    const parts = [
+      today.sleepMinutes !== null ? `slept ${formatSleep(today.sleepMinutes)}` : null,
+      today.steps !== null ? `${today.steps} steps so far` : null,
+      readiness.score !== null ? `readiness ${readiness.score}/100 (${readiness.label})` : null,
+    ].filter(Boolean);
+    if (parts.length) facts.push(`Health: ${parts.join(', ')}`);
   }
   if (pcs.length)
     facts.push(`PCs running Sentinel Code: ${signals.pcsOnline} of ${pcs.length} online`);

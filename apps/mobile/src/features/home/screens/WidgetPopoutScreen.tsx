@@ -4,6 +4,7 @@ import { CalendarScreen } from '@/features/calendar';
 import { CodeScreen } from '@/features/code';
 import { DayScreen } from '@/features/day';
 import { HabitsScreen } from '@/features/habits';
+import { HealthScreen } from '@/features/health';
 import { isWidgetKind, type WidgetKind } from '../logic/widgets';
 import { LiftScreen } from '@/features/lift';
 import { MoneyScreen } from '@/features/money';
@@ -21,6 +22,7 @@ const SCREENS: Record<Exclude<WidgetKind, 'nyx'>, () => React.ReactNode> = {
   lift: LiftScreen,
   peppers: PeppersScreen,
   money: MoneyScreen,
+  health: HealthScreen,
 };
 
 /** A Today widget popped out to full screen. */

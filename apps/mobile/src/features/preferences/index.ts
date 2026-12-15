@@ -4,5 +4,6 @@ export {
   usePreferences,
   type BriefPreferences,
   type CalendarSource,
+  type HealthSource,
   type TempUnit,
 } from './preferencesStore';

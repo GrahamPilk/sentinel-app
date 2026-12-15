@@ -14,6 +14,7 @@ import {
   StatTile,
   Text,
 } from '@/design-system';
+import { HealthCard } from '@/features/health';
 import { openApp } from '@/lib/links';
 import { timeAgo } from '@/lib/time';
 
@@ -60,6 +61,8 @@ export function LiftScreen() {
           />
         </StatRow>
       ) : null}
+
+      <HealthCard />
 
       {recovery && muscles ? (
         <Card label="Recovery">
