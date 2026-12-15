@@ -41,6 +41,9 @@ type PreferencesState = {
   /** Fun mode for money: goals on Today and a Goals tab. */
   moneyMode: boolean;
   setMoneyMode: (on: boolean) => void;
+  /** Nyx on the Lock Screen and in the Dynamic Island while you talk to her. */
+  liveActivity: boolean;
+  setLiveActivity: (on: boolean) => void;
   healthSource: HealthSource;
   setHealthSource: (source: HealthSource) => void;
   brief: BriefPreferences;
@@ -56,6 +59,8 @@ export const usePreferences = create<PreferencesState>()(
       setCalendarSource: (calendarSource) => set({ calendarSource }),
       moneyMode: false,
       setMoneyMode: (moneyMode) => set({ moneyMode }),
+      liveActivity: true,
+      setLiveActivity: (liveActivity) => set({ liveActivity }),
       healthSource: 'off',
       setHealthSource: (healthSource) => set({ healthSource }),
       brief: DEFAULT_BRIEF_PREFERENCES,

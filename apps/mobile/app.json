@@ -39,6 +39,9 @@
             "NSPrivacyAccessedAPITypeReasons": ["E174.1"]
           }
         ]
+      },
+      "infoPlist": {
+        "NSSupportsLiveActivities": true
       }
     },
     "plugins": [
@@ -73,6 +76,14 @@
           "NSHealthShareUsageDescription": "Sentinel reads your sleep, steps, resting heart rate and HRV to show how ready you are to train. It never writes to Health.",
           "NSHealthUpdateUsageDescription": false,
           "background": false
+        }
+      ],
+      [
+        "expo-widgets",
+        {
+          "groupIdentifier": "group.com.grahampilk.sentinel",
+          "frequentUpdates": true,
+          "bundleIdentifier": "com.grahampilk.sentinel.widgets"
         }
       ]
     ],

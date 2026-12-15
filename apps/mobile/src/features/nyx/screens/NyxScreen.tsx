@@ -22,6 +22,8 @@ import {
   Text,
 } from '@/design-system';
 
+import { useNyxIsland } from '@/features/island';
+
 import { Composer } from '../components/Composer';
 import { MessageBubble } from '../components/MessageBubble';
 import { NyxModeToggle } from '../components/NyxModeToggle';
@@ -151,6 +153,11 @@ function VoiceMode({ onUseChat }: { onUseChat: () => void }) {
     },
   });
   const lastNyx = [...messages].reverse().find((m) => m.role === 'nyx');
+  useNyxIsland(
+    voice.state,
+    voice.state === 'listening' && voice.heard ? voice.heard : (lastNyx?.text ?? 'Go ahead.'),
+    true,
+  );
 
   useEffect(() => {
     // Opening voice mode starts listening, like pressing the notch's hotkey.

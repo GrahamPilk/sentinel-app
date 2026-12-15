@@ -64,6 +64,8 @@ export function SettingsScreen() {
   const messageCount = useNyxStore((s) => s.messages.length);
 
   const brief = usePreferences((s) => s.brief);
+  const liveActivity = usePreferences((s) => s.liveActivity);
+  const setLiveActivity = usePreferences((s) => s.setLiveActivity);
   const healthSource = usePreferences((s) => s.healthSource);
   const setHealthSource = usePreferences((s) => s.setHealthSource);
   const healthConnection = useHealthConnection();
@@ -190,6 +192,17 @@ export function SettingsScreen() {
               label="Read replies aloud in chat"
               value={speakInChat}
               onValueChange={setSpeakInChat}
+            />
+          }
+        />
+        <ListRow
+          title="Live Activity while talking"
+          subtitle="Nyx in the Dynamic Island and on the Lock Screen"
+          right={
+            <Toggle
+              label="Live Activity while talking"
+              value={liveActivity}
+              onValueChange={setLiveActivity}
             />
           }
         />
