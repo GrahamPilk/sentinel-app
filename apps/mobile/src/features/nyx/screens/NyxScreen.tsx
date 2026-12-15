@@ -1,7 +1,13 @@
 import * as Speech from 'expo-speech';
 import { router } from 'expo-router';
 import { useEffect, useRef } from 'react';
-import { FlatList, KeyboardAvoidingView, StyleSheet, View } from 'react-native';
+import {
+  FlatList,
+  KeyboardAvoidingView,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -152,6 +158,10 @@ function VoiceMode({ onUseChat }: { onUseChat: () => void }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const { width } = useWindowDimensions();
+  // The planet fills the width: the ring and its ripples need the room.
+  const planetSize = Math.min(width, 440);
+
   const hint = {
     idle: 'Tap to talk',
     listening: 'Listening. Tap when you’re done.',
@@ -183,7 +193,7 @@ function VoiceMode({ onUseChat }: { onUseChat: () => void }) {
         scaleTo={0.94}
         style={styles.orbButton}
       >
-        <NyxOrb size={184} state={voice.state} level={voice.level} />
+        <NyxOrb size={planetSize} state={voice.state} level={voice.level} />
       </PressableScale>
       <View style={styles.voiceBottom}>
         {voice.problem ? (
@@ -248,6 +258,6 @@ const styles = StyleSheet.create({
   },
   voice: { flex: 1, alignItems: 'center', justifyContent: 'space-between', padding: spacing.xl },
   voiceTop: { flex: 1, justifyContent: 'center', alignSelf: 'stretch' },
-  orbButton: { padding: spacing.xl },
+  orbButton: { marginHorizontal: -spacing.xl },
   voiceBottom: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.md },
 });

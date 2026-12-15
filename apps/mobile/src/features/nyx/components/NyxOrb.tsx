@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Image, StyleSheet, View } from 'react-native';
 import Animated, {
   cancelAnimation,
   Easing,
@@ -14,6 +14,15 @@ import Animated, {
 
 import { colors } from '@/design-system';
 
+import { PlanetOrb } from './PlanetOrb';
+
+/* The Sentinel mark in its dark colours (sentinel-core brand/logo), so Nyx reads as the logo inverted. */
+const markIcon = require('../../../../assets/nyx-mark.png');
+const markSmall = require('../../../../assets/nyx-mark-small.png');
+
+/** At this size and up, Nyx is the full turning planet rather than the badge. */
+const PLANET_FROM = 120;
+
 export type OrbState = 'idle' | 'listening' | 'thinking' | 'speaking';
 
 type NyxOrbProps = {
@@ -24,11 +33,17 @@ type NyxOrbProps = {
 };
 
 /**
- * Nyx's face on the phone: the crescent from the desktop notch inside a thin magenta ring.
- * It breathes when idle, swells with your voice, spins a dashed ring while thinking and
- * pulses while she talks. Everything holds still under Reduce Motion.
+ * Nyx's face on the phone. Small, she is the Sentinel logo inverted: the dark planet on a light
+ * disc. It breathes when idle, swells with your voice, spins a dashed ring while thinking and
+ * pulses while she talks. Big (talk mode), she becomes the live turning planet. Everything holds
+ * still under Reduce Motion.
  */
 export function NyxOrb({ size, state = 'idle', level }: NyxOrbProps) {
+  if (size >= PLANET_FROM) return <PlanetOrb size={size} state={state} level={level} />;
+  return <NyxBadge size={size} state={state} level={level} />;
+}
+
+function NyxBadge({ size, state = 'idle', level }: NyxOrbProps) {
   const reduced = useReducedMotion();
   const breath = useSharedValue(0);
   const spin = useSharedValue(0);
@@ -83,7 +98,7 @@ export function NyxOrb({ size, state = 'idle', level }: NyxOrbProps) {
     transform: [{ scale: 1 + 0.015 * breath.value + 0.03 * pulse.value }],
   }));
 
-  const moon = size * 0.46;
+  const mark = size * 0.78;
   return (
     <View
       style={{ width: size, height: size }}
@@ -98,21 +113,11 @@ export function NyxOrb({ size, state = 'idle', level }: NyxOrbProps) {
         style={[styles.fill, styles.ring, { borderRadius: size / 2, margin: -size * 0.06 }, ring]}
       />
       <Animated.View style={[styles.fill, styles.core, { borderRadius: size / 2 }, core]}>
-        <View style={{ width: moon, height: moon }}>
-          <View style={[styles.moon, { borderRadius: moon / 2 }]} />
-          <View
-            style={[
-              styles.bite,
-              {
-                width: moon * 0.86,
-                height: moon * 0.86,
-                borderRadius: moon * 0.43,
-                top: -moon * 0.08,
-                left: moon * 0.34,
-              },
-            ]}
-          />
-        </View>
+        <Image
+          source={mark < 40 ? markSmall : markIcon}
+          style={{ width: mark, height: mark / 1.6 }}
+          resizeMode="contain"
+        />
       </Animated.View>
     </View>
   );
@@ -121,7 +126,5 @@ export function NyxOrb({ size, state = 'idle', level }: NyxOrbProps) {
 const styles = StyleSheet.create({
   fill: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
   ring: { borderWidth: 1.5, borderColor: colors.nyx, borderStyle: 'dashed' },
-  core: { backgroundColor: colors.bg, borderWidth: 1.5, borderColor: colors.nyx },
-  moon: { ...StyleSheet.absoluteFill, backgroundColor: colors.nyx },
-  bite: { position: 'absolute', backgroundColor: colors.bg },
+  core: { backgroundColor: colors.fg },
 });

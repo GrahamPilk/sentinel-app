@@ -20,6 +20,7 @@ updated: 2026-12-13
 
 - New Sentinel planet logo (sentinel-core b5200ef): app icon, splash, sign-in wordmark
 - UI pass after the logo: planet mark + day readout on Today, floating dock, stat panels with hairline dividers, habit rows with full-width days, mini charts in Lift / Code / Habits widgets
+- Nyx: badge is the Sentinel logo inverted (dark planet on a light disc); talk mode is the live planet, turning (speeds up to think, swells with your voice, sends rings out while speaking)
 
 ## Not started
 
