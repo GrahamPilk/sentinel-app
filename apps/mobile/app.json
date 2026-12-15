@@ -1,0 +1,105 @@
+{
+  "expo": {
+    "name": "Sentinel",
+    "slug": "sentinel",
+    "scheme": "sentinel",
+    "version": "1.0.0",
+    "platforms": ["ios"],
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0a0a0b"
+    },
+    "ios": {
+      "bundleIdentifier": "com.grahampilk.sentinel",
+      "supportsTablet": false,
+      "usesAppleSignIn": true,
+      "config": {
+        "usesNonExemptEncryption": false
+      },
+      "privacyManifests": {
+        "NSPrivacyAccessedAPITypes": [
+          {
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryUserDefaults",
+            "NSPrivacyAccessedAPITypeReasons": ["CA92.1"]
+          },
+          {
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryFileTimestamp",
+            "NSPrivacyAccessedAPITypeReasons": ["C617.1"]
+          },
+          {
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategorySystemBootTime",
+            "NSPrivacyAccessedAPITypeReasons": ["35F9.1"]
+          },
+          {
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryDiskSpace",
+            "NSPrivacyAccessedAPITypeReasons": ["E174.1"]
+          }
+        ]
+      },
+      "infoPlist": {
+        "NSSupportsLiveActivities": true
+      }
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      "expo-apple-authentication",
+      "expo-web-browser",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Sentinel uses your location for the weather on Today. It stays on your phone."
+        }
+      ],
+      [
+        "expo-calendar",
+        {
+          "calendarPermission": "Sentinel shows your upcoming events on Today, including Google calendars added to your iPhone."
+        }
+      ],
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Sentinel uses the microphone when you talk to Nyx.",
+          "speechRecognitionPermission": "Sentinel turns what you say to Nyx into text on your iPhone."
+        }
+      ],
+      "expo-secure-store",
+      "expo-notifications",
+      [
+        "@kingstinct/react-native-healthkit",
+        {
+          "NSHealthShareUsageDescription": "Sentinel reads your sleep, steps, resting heart rate and HRV to show how ready you are to train. It never writes to Health.",
+          "NSHealthUpdateUsageDescription": false,
+          "background": false
+        }
+      ],
+      [
+        "expo-widgets",
+        {
+          "groupIdentifier": "group.com.grahampilk.sentinel",
+          "frequentUpdates": true,
+          "bundleIdentifier": "com.grahampilk.sentinel.widgets"
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "2b74765d-d33d-4a92-b30e-9a6b79166c02"
+      }
+    },
+    "owner": "narly"
+  }
+}
