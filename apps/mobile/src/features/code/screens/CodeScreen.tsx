@@ -1,4 +1,6 @@
-import { Badge, Card, EmptyState, Screen, Text } from '@/design-system';
+import { Badge, Card, EmptyState, ListRow, Screen, Text } from '@/design-system';
+import { ApprovalsCard } from '@/features/approvals';
+import { router } from 'expo-router';
 
 import { DeviceList } from '../components/DeviceList';
 import { NyxHistory } from '../components/NyxHistory';
@@ -32,6 +34,7 @@ export function CodeScreen() {
         plan.data ? <Badge label={planLabel(plan.data)} tone={pro ? 'accent' : 'neutral'} /> : null
       }
     >
+      <ApprovalsCard />
       {devices.error ? (
         <Card>
           <Text tone="danger">{"Couldn't load your PCs. Pull to try again."}</Text>
@@ -39,6 +42,14 @@ export function CodeScreen() {
       ) : (
         <DeviceList devices={devices.data ?? []} />
       )}
+      <Card flush>
+        <ListRow
+          first
+          title="Approve agents from your phone"
+          subtitle="Get a notification when an agent needs your OK"
+          onPress={() => router.push('/approvals')}
+        />
+      </Card>
       {pro ? (
         <>
           <NyxMemory notes={notes.data ?? []} />

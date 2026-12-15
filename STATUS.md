@@ -1,10 +1,10 @@
 ---
 product: Sentinel App
-phase: 3, v3 dashboard pass
+phase: 4, native pass
 state: building
-next: Graham tries v3 in Expo Go; creates the Google iOS OAuth client for Calendar
+next: Graham makes one new EAS dev build and tests the native pass
 blocked_on: none
-updated: 2026-12-13
+updated: 2026-12-15
 ---
 
 ## Shipped
@@ -21,12 +21,12 @@ updated: 2026-12-13
 - New Sentinel planet logo (sentinel-core b5200ef): app icon, splash, sign-in wordmark
 - UI pass after the logo: planet mark + day readout on Today, floating dock, stat panels with hairline dividers, habit rows with full-width days, mini charts in Lift / Code / Habits widgets
 - Nyx: badge is the Sentinel logo inverted (dark planet on a light disc); talk mode is the live planet, turning (speeds up to think, swells with your voice, sends rings out while speaking)
+- Native pass (ADR 0006): session in the keychain; Your day constellation + weekly recap + planet spinner; morning brief; Siri guide; Health (Apple or Google) readiness; Nyx Live Activity; approve agents from the phone (waits on Sentinel-Code ADR 0047 migration + function)
 
 ## Not started
 
 - v1.1: live agent runs from Sentinel Code (needs a `code_events` table, a production migration)
 - Sync tasks, habits and layout across devices (needs tables in Sentinel-Code's public schema)
-- Apple Health metrics on Lift (HealthKit, dev build)
 - Sentinel Code project dashboards and task sync (Graham: later)
 - App Store listing and first TestFlight build (docs/release)
 

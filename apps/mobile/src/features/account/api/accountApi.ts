@@ -13,6 +13,16 @@ export async function fetchDisplayName(userId: string): Promise<string> {
 }
 
 export async function signOut(): Promise<void> {
+  // Stop this phone getting the account's agent approval pushes. Best effort: the table may
+  // not exist yet, and the row also goes when the account is deleted.
+  await supabase
+    .from('push_tokens')
+    .delete()
+    .not('token', 'is', null)
+    .then(
+      () => undefined,
+      () => undefined,
+    );
   const { error } = await supabase.auth.signOut();
   if (error) throw error;
 }
