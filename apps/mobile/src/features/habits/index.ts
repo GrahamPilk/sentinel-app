@@ -3,4 +3,4 @@ export { AUTO_LABEL, isDoneOn, lastDays, streak, todayProgress, type Habit } fro
 export { useHabitAutoSync } from './hooks/useHabitAutoSync';
 export { HabitDetailScreen } from './screens/HabitDetailScreen';
 export { HabitsScreen } from './screens/HabitsScreen';
-export { useHabitsStore } from './store/habitsStore';
+export { deleteHabit, useHabitsStore } from './store/habitsStore';

@@ -4,7 +4,7 @@ phase: 4, native pass
 state: building
 next: Graham makes one new EAS dev build and tests the native pass
 blocked_on: none
-updated: 2026-12-15
+updated: 2026-12-21
 ---
 
 ## Shipped
@@ -22,6 +22,8 @@ updated: 2026-12-15
 - UI pass after the logo: planet mark + day readout on Today, floating dock, stat panels with hairline dividers, habit rows with full-width days, mini charts in Lift / Code / Habits widgets
 - Nyx: badge is the Sentinel logo inverted (dark planet on a light disc); talk mode is the live planet, turning (speeds up to think, swells with your voice, sends rings out while speaking)
 - Native pass (ADR 0006): session in the keychain; Your day constellation + weekly recap + planet spinner; morning brief; Siri guide; Health (Apple or Google) readiness; Nyx Live Activity; approve agents from the phone (waits on Sentinel-Code ADR 0047 migration + function)
+
+- Break-it checks A3, A4, A5, A7, A9, A10 automated (docs/testing/break-it.md). New: Undo after deleting a task or habit or removing a widget. Fixed: weekly recap, Your day, Lift week streak and Peppers' week were off by a day around daylight-saving changes; sign-out now also cancels the brief and drops a pending Undo
 
 ## Not started
 

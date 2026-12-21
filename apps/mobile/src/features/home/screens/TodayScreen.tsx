@@ -25,7 +25,7 @@ import { editLine, greeting, NyxModeToggle, useNyxStore } from '@/features/nyx';
 import { TodayPulse } from '../components/TodayPulse';
 import { WidgetFrame } from '../components/WidgetFrame';
 import { SIZE_SPAN, WIDGET_BY_KIND, WIDGETS, type HomeItem } from '../logic/widgets';
-import { useHomeStore } from '../store/homeStore';
+import { removeWidget, useHomeStore } from '../store/homeStore';
 import { WidgetBody } from '../widgets/WidgetBody';
 
 /** Half a square: a small widget is two rows, Nyx's strip is one. */
@@ -37,7 +37,7 @@ const GAP = 12;
  * resize or remove them. Nyx sits top right, as a chat / talk switch.
  */
 export function TodayScreen() {
-  const { items, editing, setEditing, remove, resize, reorder } = useHomeStore();
+  const { items, editing, setEditing, resize, reorder } = useHomeStore();
   const nyxMode = useNyxStore((s) => s.mode);
   const [dragging, setDragging] = useState(false);
   const [seed] = useState(() => Date.now());
@@ -149,7 +149,7 @@ export function TodayScreen() {
                     onLongPress={startEditing}
                     onRemove={() => {
                       void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                      remove(item.id);
+                      removeWidget(item.id);
                     }}
                     onResize={() => {
                       void Haptics.selectionAsync();

@@ -6,6 +6,7 @@ import { forgetLocalData } from '../logic/forgetLocalData';
 
 const mockDisconnect = jest.fn(async () => {});
 jest.mock('@/features/calendar', () => ({ disconnectGoogle: () => mockDisconnect() }));
+jest.mock('@/features/brief', () => ({ cancelBrief: jest.fn(async () => {}) }));
 
 describe('forgetLocalData', () => {
   it('clears local data and unlinks Google so the next person starts clean', async () => {

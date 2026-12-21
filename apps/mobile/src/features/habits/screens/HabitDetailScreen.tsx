@@ -16,7 +16,7 @@ import {
 
 import { HabitHeatmap } from '../components/HabitHeatmap';
 import { AUTO_LABEL, bestStreak, completionRate, streak, type HabitAuto } from '../logic/habits';
-import { useHabitsStore } from '../store/habitsStore';
+import { deleteHabit, useHabitsStore } from '../store/habitsStore';
 
 type AutoChoice = HabitAuto | 'manual';
 
@@ -31,7 +31,6 @@ export function HabitDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const habit = useHabitsStore((s) => s.habits.find((h) => h.id === id));
   const setAuto = useHabitsStore((s) => s.setAuto);
-  const remove = useHabitsStore((s) => s.remove);
 
   if (!habit) return <EmptyState title="That habit is gone" body="Deleted, or never was." />;
   const rate = Math.round(completionRate(habit, 30) * 100);
@@ -71,7 +70,7 @@ export function HabitDetailScreen() {
         label="Delete habit"
         variant="secondary"
         onPress={() => {
-          remove(habit.id);
+          deleteHabit(habit.id);
           router.back();
         }}
       />

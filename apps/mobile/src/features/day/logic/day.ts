@@ -26,6 +26,16 @@ export function startOfDay(date: Date): Date {
   return d;
 }
 
+/**
+ * Midnight `days` calendar days from `date`'s midnight. Steps by calendar day, not 24 hours, so
+ * a daylight-saving change (a 23 or 25 hour day) never shifts a day's edges.
+ */
+export function addDays(date: Date, days: number): Date {
+  const d = startOfDay(date);
+  d.setDate(d.getDate() + days);
+  return d;
+}
+
 /** Local days since 1970: the constellation's seed, so each day draws its own shape. */
 export function daySeed(date: Date): number {
   const d = startOfDay(date);
@@ -49,7 +59,7 @@ export function doneBetween(inputs: DayInputs, from: Date, to: Date): DoneItem[]
       items.push({ key: `t:${t.id}`, label: t.title, source: 'task' });
     }
   }
-  for (let day = startOfDay(from); day.getTime() < b; day = new Date(day.getTime() + DAY)) {
+  for (let day = startOfDay(from); day.getTime() < b; day = addDays(day, 1)) {
     const key = localKey(day);
     for (const h of inputs.habits) {
       if (h.done.includes(key))
@@ -78,7 +88,7 @@ export type DayTally = {
 export function dayTally(inputs: DayInputs): DayTally {
   const now = inputs.now ?? new Date();
   const from = startOfDay(now);
-  const done = doneBetween(inputs, from, new Date(from.getTime() + DAY));
+  const done = doneBetween(inputs, from, addDays(from, 1));
   const key = localKey(now);
   const openTasks = inputs.tasks.filter((t) => !t.done).length;
   const openHabits = inputs.habits.filter((h) => !h.done.includes(key)).length;
@@ -103,12 +113,12 @@ export type WeekRecap = {
 /** The last 7 days, today included. */
 export function weekRecap(inputs: DayInputs): WeekRecap {
   const now = inputs.now ?? new Date();
-  const to = new Date(startOfDay(now).getTime() + DAY);
-  const from = new Date(to.getTime() - 7 * DAY);
+  const to = addDays(now, 1);
+  const from = addDays(now, -6);
   const all = doneBetween(inputs, from, to);
   const perDay = Array.from({ length: 7 }, (_, i) => {
-    const s = new Date(from.getTime() + i * DAY);
-    return doneBetween(inputs, s, new Date(s.getTime() + DAY)).length;
+    const s = addDays(from, i);
+    return doneBetween(inputs, s, addDays(s, 1)).length;
   });
   const best = perDay.reduce((bi, c, i) => (c > perDay[bi]! ? i : bi), 0);
   const habitSlots = inputs.habits.length * 7;
@@ -140,9 +150,6 @@ export function weekRecap(inputs: DayInputs): WeekRecap {
     doses: all.filter((d) => d.source === 'peppers').length,
     total: all.length,
     perDay,
-    bestDay:
-      perDay[best]! > 0
-        ? { date: new Date(from.getTime() + best * DAY), count: perDay[best]! }
-        : null,
+    bestDay: perDay[best]! > 0 ? { date: addDays(from, best), count: perDay[best]! } : null,
   };
 }

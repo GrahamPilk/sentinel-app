@@ -3,6 +3,8 @@ import { randomUUID } from 'expo-crypto';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
+import { offerUndo, reinsert } from '@/features/undo';
+
 import { cleanTitle, type Task } from '../logic/tasks';
 
 type TasksState = {
@@ -10,6 +12,8 @@ type TasksState = {
   add: (title: string) => boolean;
   toggle: (id: string) => void;
   remove: (id: string) => void;
+  /** Puts a deleted task back at its old place (undo); never twice. */
+  restore: (task: Task, index: number) => void;
   clearDone: () => void;
 };
 
@@ -36,8 +40,19 @@ export const useTasksStore = create<TasksState>()(
           ),
         })),
       remove: (id) => set((s) => ({ tasks: s.tasks.filter((t) => t.id !== id) })),
+      restore: (task, index) => set((s) => ({ tasks: reinsert(s.tasks, task, index) })),
       clearDone: () => set((s) => ({ tasks: s.tasks.filter((t) => !t.done) })),
     }),
     { name: 'sentinel.tasks', storage: createJSONStorage(() => AsyncStorage) },
   ),
 );
+
+/** Deletes a task and offers Undo for a few seconds. */
+export function deleteTask(id: string): void {
+  const { tasks, remove, restore } = useTasksStore.getState();
+  const index = tasks.findIndex((t) => t.id === id);
+  const task = tasks[index];
+  if (!task) return;
+  remove(id);
+  offerUndo('Task deleted', () => restore(task, index));
+}

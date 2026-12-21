@@ -15,10 +15,10 @@ import {
 
 import { HabitRow } from '../components/HabitRow';
 import { todayProgress } from '../logic/habits';
-import { useHabitsStore } from '../store/habitsStore';
+import { deleteHabit, useHabitsStore } from '../store/habitsStore';
 
 export function HabitsScreen() {
-  const { habits, add, toggle, remove } = useHabitsStore();
+  const { habits, add, toggle } = useHabitsStore();
   const [draft, setDraft] = useState('');
   const progress = todayProgress(habits);
   const submit = () => {
@@ -54,7 +54,7 @@ export function HabitsScreen() {
               habit={habit}
               days={7}
               onToggle={(date) => toggle(habit.id, date)}
-              onRemove={() => remove(habit.id)}
+              onRemove={() => deleteHabit(habit.id)}
               onOpen={() => router.push({ pathname: '/habit/[id]', params: { id: habit.id } })}
             />
           ))
