@@ -20,8 +20,8 @@ import {
   planetFrame,
   ringCut,
   STILL_POSE,
-} from './planet';
-import type { PlanetFrame } from './planet';
+} from './planetMath';
+import type { PlanetFrame } from './planetMath';
 
 /** What the planet is doing: Nyx's states drive it in talk mode. */
 export type PlanetMotion = 'idle' | 'listening' | 'thinking' | 'speaking';

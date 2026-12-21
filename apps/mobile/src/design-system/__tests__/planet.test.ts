@@ -1,4 +1,4 @@
-import { constellation, LIMB, planetFrame, ringCut, STILL_POSE } from '../planet/planet';
+import { constellation, LIMB, planetFrame, ringCut, STILL_POSE } from '../planet/planetMath';
 
 describe('planetFrame', () => {
   it('draws the planet, its ring and the moon at the logo pose', () => {
