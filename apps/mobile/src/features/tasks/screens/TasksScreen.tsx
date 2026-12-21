@@ -15,10 +15,10 @@ import {
 
 import { TaskRow } from '../components/TaskRow';
 import { taskCounts, visibleTasks } from '../logic/tasks';
-import { useTasksStore } from '../store/tasksStore';
+import { deleteTask, useTasksStore } from '../store/tasksStore';
 
 export function TasksScreen() {
-  const { tasks, add, toggle, remove } = useTasksStore();
+  const { tasks, add, toggle } = useTasksStore();
   const [draft, setDraft] = useState('');
   const list = visibleTasks(tasks);
   const counts = taskCounts(tasks);
@@ -53,7 +53,7 @@ export function TasksScreen() {
               key={task.id}
               task={task}
               onToggle={() => toggle(task.id)}
-              onRemove={() => remove(task.id)}
+              onRemove={() => deleteTask(task.id)}
             />
           ))
         )}

@@ -2,6 +2,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
+import { offerUndo, reinsert } from '@/features/undo';
+
 import {
   DEFAULT_HOME,
   nextSize,
@@ -17,6 +19,8 @@ type HomeState = {
   setEditing: (on: boolean) => void;
   add: (kind: WidgetKind) => void;
   remove: (id: string) => void;
+  /** Puts a removed widget back where it was (undo); never twice. */
+  restore: (item: HomeItem, index: number) => void;
   resize: (id: string) => void;
   reorder: (ids: string[]) => void;
   reset: () => void;
@@ -42,6 +46,7 @@ export const useHomeStore = create<HomeState>()(
           };
         }),
       remove: (id) => set((s) => ({ items: s.items.filter((i) => i.id !== id) })),
+      restore: (item, index) => set((s) => ({ items: reinsert(s.items, item, index) })),
       resize: (id) =>
         set((s) => ({
           items: s.items.map((i) => (i.id === id ? { ...i, size: nextSize(i.kind, i.size) } : i)),
@@ -64,3 +69,13 @@ export const useHomeStore = create<HomeState>()(
     },
   ),
 );
+
+/** Takes a widget off Today and offers Undo for a few seconds. */
+export function removeWidget(id: string): void {
+  const { items, remove, restore } = useHomeStore.getState();
+  const index = items.findIndex((i) => i.id === id);
+  const item = items[index];
+  if (!item) return;
+  remove(id);
+  offerUndo('Widget removed', () => restore(item, index));
+}

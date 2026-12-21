@@ -28,7 +28,8 @@ export function summarizeLift(workouts: LiftWorkout[], now: Date = new Date()): 
 
   const weeks = new Set(
     done.map((w) =>
-      Math.floor((weekStart - startOfWeek(new Date(w.startedAt)).getTime()) / WEEK_MS),
+      // Round, not floor: a week with a daylight-saving change is an hour short or long.
+      Math.round((weekStart - startOfWeek(new Date(w.startedAt)).getTime()) / WEEK_MS),
     ),
   );
   // A streak survives a week that hasn't been trained yet, until that week is over.

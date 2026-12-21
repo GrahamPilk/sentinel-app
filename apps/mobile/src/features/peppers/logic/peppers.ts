@@ -18,8 +18,10 @@ export function domainLabel(domain: string): string {
 }
 
 export function summarizePeppers(entries: PeppersEntry[], now: Date = new Date()): PeppersSummary {
-  const dayStart = startOfDay(now).getTime();
-  const weekStart = dayStart - 6 * 24 * 60 * 60_000;
+  const start = startOfDay(now);
+  const dayStart = start.getTime();
+  // Six calendar days back (not 6 x 24h), so a daylight-saving week keeps its first day.
+  const weekStart = new Date(start).setDate(start.getDate() - 6);
   const dated = entries.filter((e) => e.occurredAt !== null) as (PeppersEntry & {
     occurredAt: string;
   })[];

@@ -1,4 +1,4 @@
-export { scheduleBrief } from './api/briefSchedule';
+export { cancelBrief, scheduleBrief } from './api/briefSchedule';
 export { useBriefLinks } from './hooks/useBriefLinks';
 export {
   BRIEF_PROMPT_MAX,
