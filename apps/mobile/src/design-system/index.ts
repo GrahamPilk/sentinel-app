@@ -23,5 +23,5 @@ export { heatmapWeeks } from './utils/heatmap';
 export { ActivityHeatmap } from './components/ActivityHeatmap';
 export { BrandMark } from './components/BrandMark';
 export { Planet, PlanetSpinner, type PlanetMotion } from './planet/Planet';
-export { constellation } from './planet/planet';
+export { constellation } from './planet/planetMath';
 export { Loading } from './components/Loading';
