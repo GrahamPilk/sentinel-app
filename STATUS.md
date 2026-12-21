@@ -1,10 +1,10 @@
 ---
 product: Sentinel App
-phase: 0, not started
-state: paused
-next: Scope the app (tabs, Life Dashboard, Code tab) once Sentinel Code is further along
+phase: 4, native pass
+state: building
+next: Graham makes one new EAS dev build and tests the native pass
 blocked_on: none
-updated: 2026-11-27
+updated: 2026-12-15
 ---
 
 ## Shipped
@@ -13,8 +13,25 @@ updated: 2026-11-27
 
 ## In progress
 
-- None
+- v1: Expo app with Apple, Google and email sign-in on the Sentinel Account; Code, Lift, Peppers views; delete account (ADR 0001 to 0003)
+- v2 (ADR 0004): Today widget grid with edit mode and full-screen pop-outs; movable dock starting with Today + Settings; tasks, habits, weather, calendar; Nyx chat and voice with the chat / talk switch on Today; Settings replaces You
+- Nyx cloud brain `nyx-chat` (Sentinel-Code repo), deployed 2026-12-13
+- v3 (ADR 0005): no bounce or wobble, calm edit mode, Nyx strip, checkmark Done; weather charts (UV / rain); Google Calendar on the phone; habit heatmaps + auto-complete from Talos and Peppers; Lift recovery body map; Money mode goals
+
+- New Sentinel planet logo (sentinel-core b5200ef): app icon, splash, sign-in wordmark
+- UI pass after the logo: planet mark + day readout on Today, floating dock, stat panels with hairline dividers, habit rows with full-width days, mini charts in Lift / Code / Habits widgets
+- Nyx: badge is the Sentinel logo inverted (dark planet on a light disc); talk mode is the live planet, turning (speeds up to think, swells with your voice, sends rings out while speaking)
+- Native pass (ADR 0006): session in the keychain; Your day constellation + weekly recap + planet spinner; morning brief; Siri guide; Health (Apple or Google) readiness; Nyx Live Activity; approve agents from the phone (waits on Sentinel-Code ADR 0047 migration + function)
+
+## Not started
+
+- v1.1: live agent runs from Sentinel Code (needs a `code_events` table, a production migration)
+- Sync tasks, habits and layout across devices (needs tables in Sentinel-Code's public schema)
+- Sentinel Code project dashboards and task sync (Graham: later)
+- App Store listing and first TestFlight build (docs/release)
 
 ## Decisions waiting on Graham
 
-1. When to start scoping the app
+1. Create a Google Cloud iOS OAuth client for bundle `com.grahampilk.sentinel`, add yourself as a test user, put its id in `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID`
+
+2. Create the App Store Connect app (bundle ID `com.grahampilk.sentinel`) and the EAS project when ready to ship
