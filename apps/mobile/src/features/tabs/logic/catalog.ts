@@ -25,7 +25,7 @@ export type TabInfo = {
   fixed?: boolean;
   /** Reads a product's data, which may not be connected yet. */
   product?: 'code' | 'lift' | 'peppers';
-  /** Only offered while Money mode is on in Settings. */
+  /** Money mode: parked until it comes back, so never offered and dropped from saved docks. */
   moneyMode?: boolean;
 };
 
@@ -135,7 +135,7 @@ export function normalizeDock(ids: readonly string[]): TabId[] {
   const seen = new Set<TabId>();
   const dock: TabId[] = [];
   for (const id of ids) {
-    if (isTabId(id) && !seen.has(id)) {
+    if (isTabId(id) && !seen.has(id) && !TAB_BY_ID.get(id)?.moneyMode) {
       seen.add(id);
       dock.push(id);
     }

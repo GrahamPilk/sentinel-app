@@ -35,3 +35,13 @@ test('the default Today packs into a tidy grid', () => {
   ]);
   expect(rows).toBe(9);
 });
+
+describe('Money mode is parked', () => {
+  it('drops a saved Goals widget and never offers it', () => {
+    const { normalizeHome: normalize, WIDGETS: all } = jest.requireActual('../logic/widgets');
+    expect(normalize([{ id: 'money', kind: 'money', size: 'wide' }])).toEqual([]);
+    expect(
+      all.some((w: { kind: string; moneyMode?: boolean }) => w.kind === 'money' && w.moneyMode),
+    ).toBe(true);
+  });
+});

@@ -106,7 +106,7 @@ export function WidgetFrame({
             hitSlop={10}
             style={[styles.control, styles.remove]}
           >
-            <Icon name="xmark" size={10} color={colors.fg} />
+            <Icon name="xmark" size={11} color={colors.bg} />
           </PressableScale>
           {canResize ? (
             <PressableScale
@@ -164,7 +164,16 @@ const styles = StyleSheet.create({
     backgroundColor: colors.panelHigh,
     borderWidth: 1,
     borderColor: colors.lineStrong,
+    zIndex: 2,
   },
-  remove: { top: spacing.sm, right: spacing.sm },
+  // Solid and light, so it reads at a glance over the dimmed widget and its neighbours.
+  remove: {
+    top: spacing.sm,
+    right: spacing.sm,
+    height: 28,
+    minWidth: 28,
+    backgroundColor: colors.fg,
+    borderColor: colors.fg,
+  },
   resize: { bottom: spacing.sm, right: spacing.sm, paddingHorizontal: spacing.sm },
 });

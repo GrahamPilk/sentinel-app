@@ -1,1 +1,4 @@
-export { AddWidgetScreen as default } from '@/features/home';
+import { AddWidgetScreen } from '@/features/home';
+import { asSheet } from '@/lib/navigation';
+
+export default asSheet(AddWidgetScreen);

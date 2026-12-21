@@ -1,6 +1,7 @@
 export {
   googleClientId,
   googleDiscovery,
+  googleLoginHint,
   googleRedirectUri,
   needsRefresh,
   type GoogleTokens,

@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { PlanetSpinner } from '../planet/Planet';
 import { colors, gutter, spacing } from '../tokens';
+import { DoneCheck, useSheetDone } from './SheetDone';
 import { Text } from './Text';
 
 type ScreenProps = {
@@ -28,10 +29,12 @@ export function Screen({
   refreshing,
   right,
 }: ScreenProps) {
+  // In a sheet, Done sits in the title row (no system header above it, so no blank band).
+  const done = useSheetDone();
   return (
-    <SafeAreaView style={styles.safe} edges={['top']}>
+    <SafeAreaView style={styles.safe} edges={done ? [] : ['top']}>
       <ScrollView
-        contentContainerStyle={styles.content}
+        contentContainerStyle={[styles.content, done && styles.sheetContent]}
         refreshControl={
           onRefresh ? (
             <RefreshControl
@@ -48,20 +51,23 @@ export function Screen({
             <PlanetSpinner size={44} label="Refreshing" />
           </View>
         ) : null}
-        {title ? (
-          <View style={styles.header}>
+        {title || done ? (
+          <View style={[styles.header, done && styles.sheetHeader]}>
             <View style={styles.titles}>
               {eyebrow ? (
                 <Text variant="label" tone="secondary">
                   {eyebrow}
                 </Text>
               ) : null}
-              <Text variant="display" accessibilityRole="header">
-                {title}
-              </Text>
+              {title ? (
+                <Text variant="display" accessibilityRole="header">
+                  {title}
+                </Text>
+              ) : null}
               {subtitle ? <Text tone="secondary">{subtitle}</Text> : null}
             </View>
             {right}
+            {done ? <DoneCheck onPress={done} /> : null}
           </View>
         ) : null}
         {children}
@@ -80,6 +86,9 @@ const styles = StyleSheet.create({
     paddingTop: spacing.sm,
     paddingBottom: spacing.xs,
   },
+  sheetContent: { paddingTop: spacing.lg },
+  // The checkmark sits level with the middle of the title block.
+  sheetHeader: { alignItems: 'center', paddingTop: 0 },
   titles: { flex: 1, gap: spacing.xs },
   spinner: { alignItems: 'center', marginBottom: -spacing.sm },
 });

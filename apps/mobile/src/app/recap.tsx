@@ -1,3 +1,4 @@
 import { RecapScreen } from '@/features/day';
+import { asSheet } from '@/lib/navigation';
 
-export default RecapScreen;
+export default asSheet(RecapScreen);
