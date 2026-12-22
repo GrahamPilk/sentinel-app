@@ -1,11 +1,11 @@
 import { useMutation } from '@tanstack/react-query';
-import * as Speech from 'expo-speech';
 import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Button, Planet, Screen, Text } from '@/design-system';
 import { askNyx, BrainError, failureLine, speakable, useTodaySignals } from '@/features/nyx';
 import { usePreferences } from '@/features/preferences';
+import { speak, stopSpeaking } from '@/features/voice';
 
 import { briefPrompt } from '../logic/brief';
 
@@ -25,7 +25,7 @@ export function BriefScreen() {
         mode: brief.readAloud ? 'voice' : 'chat',
       }),
     onSuccess: (reply) => {
-      if (brief.readAloud) Speech.speak(speakable(reply), { rate: 1.0 });
+      if (brief.readAloud) void speak(speakable(reply));
     },
   });
 
@@ -34,7 +34,7 @@ export function BriefScreen() {
     const timer = setTimeout(() => ask.mutate(), 1200);
     return () => {
       clearTimeout(timer);
-      void Speech.stop();
+      stopSpeaking();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -63,8 +63,7 @@ export function BriefScreen() {
             label="Read it again"
             variant="secondary"
             onPress={() => {
-              void Speech.stop();
-              Speech.speak(speakable(ask.data), { rate: 1.0 });
+              void speak(speakable(ask.data));
             }}
           />
         ) : null}

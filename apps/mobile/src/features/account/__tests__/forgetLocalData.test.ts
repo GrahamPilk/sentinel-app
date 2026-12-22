@@ -1,9 +1,17 @@
 import { useHabitsStore } from '@/features/habits';
 import { useNyxStore } from '@/features/nyx';
 import { useTasksStore } from '@/features/tasks';
+import { useVoiceStore } from '@/features/voice';
 
 import { forgetLocalData } from '../logic/forgetLocalData';
 
+const mockDeleted: string[] = [];
+jest.mock('expo-secure-store', () => ({
+  AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY: 'this-device',
+  getItemAsync: jest.fn(async () => null),
+  setItemAsync: jest.fn(async () => {}),
+  deleteItemAsync: jest.fn(async (name: string) => void mockDeleted.push(name)),
+}));
 const mockDisconnect = jest.fn(async () => {});
 jest.mock('@/features/calendar', () => ({ disconnectGoogle: () => mockDisconnect() }));
 jest.mock('@/features/brief', () => ({ cancelBrief: jest.fn(async () => {}) }));
@@ -12,6 +20,7 @@ describe('forgetLocalData', () => {
   it('clears local data and unlinks Google so the next person starts clean', async () => {
     useTasksStore.getState().add('Private task');
     useHabitsStore.getState().add('Private habit');
+    useVoiceStore.getState().set({ on: true, voiceId: 'madeUpVoiceAda1', voiceName: 'Ada' });
     expect(useTasksStore.getState().tasks).toHaveLength(1);
 
     await forgetLocalData();
@@ -19,6 +28,8 @@ describe('forgetLocalData', () => {
     expect(useTasksStore.getState().tasks).toHaveLength(0);
     expect(useHabitsStore.getState().habits).toHaveLength(0);
     expect(useNyxStore.getState().messages).toHaveLength(0);
+    expect(useVoiceStore.getState()).toMatchObject({ on: false, voiceId: '', voiceName: '' });
+    expect(mockDeleted).toContain('sentinel.elevenlabs');
     expect(mockDisconnect).toHaveBeenCalledTimes(1);
   });
 

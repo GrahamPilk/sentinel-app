@@ -69,6 +69,7 @@ function Navigation() {
           <Stack.Screen name="siri" options={sheet} />
           <Stack.Screen name="approvals" options={sheet} />
           <Stack.Screen name="report-bug" options={sheet} />
+          <Stack.Screen name="nyx-voice" options={sheet} />
           <Stack.Screen
             name="nyx/[id]"
             options={{

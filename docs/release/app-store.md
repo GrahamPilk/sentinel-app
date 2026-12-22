@@ -42,6 +42,8 @@ Data linked to the user, used for App Functionality only, no tracking:
 | Health & Fitness     | Workout times and names from Talos; Peppers entry kinds |
 | User Content         | Nyx notes and conversations synced from Sentinel Code   |
 
+If someone adds their own ElevenLabs key, the words Nyx says go to ElevenLabs under their account, straight from the phone. The privacy policy must say so.
+
 No ads, no analytics SDKs, no crash reporting in v1.
 
 ## App Review notes
