@@ -3,7 +3,6 @@ import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { Card, colors, Icon, ListRow, radii, Screen } from '@/design-system';
-import { usePreferences } from '@/features/preferences';
 import { useProductConnections } from '@/features/tabs';
 
 import { WIDGETS } from '../logic/widgets';
@@ -13,10 +12,7 @@ export function AddWidgetScreen() {
   const items = useHomeStore((s) => s.items);
   const add = useHomeStore((s) => s.add);
   const connected = useProductConnections();
-  const moneyMode = usePreferences((s) => s.moneyMode);
-  const available = WIDGETS.filter(
-    (w) => !items.some((i) => i.kind === w.kind) && (moneyMode || !w.moneyMode),
-  );
+  const available = WIDGETS.filter((w) => !items.some((i) => i.kind === w.kind) && !w.moneyMode);
 
   return (
     <Screen eyebrow="Today" title="Add a widget">

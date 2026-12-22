@@ -31,3 +31,10 @@ test('Today and Settings cannot be removed', () => {
 test('normalizeDock repairs a stored dock', () => {
   expect(normalizeDock(['tasks', 'nope', 'tasks'])).toEqual(['today', 'tasks', 'settings']);
 });
+
+describe('Money mode is parked', () => {
+  it('drops a saved Goals tab from the dock', () => {
+    const { normalizeDock } = jest.requireActual('../logic/catalog');
+    expect(normalizeDock(['today', 'money', 'settings'])).toEqual(['today', 'settings']);
+  });
+});

@@ -38,9 +38,6 @@ type PreferencesState = {
   setTempUnit: (unit: TempUnit) => void;
   calendarSource: CalendarSource;
   setCalendarSource: (source: CalendarSource) => void;
-  /** Fun mode for money: goals on Today and a Goals tab. */
-  moneyMode: boolean;
-  setMoneyMode: (on: boolean) => void;
   /** Nyx on the Lock Screen and in the Dynamic Island while you talk to her. */
   liveActivity: boolean;
   setLiveActivity: (on: boolean) => void;
@@ -57,8 +54,6 @@ export const usePreferences = create<PreferencesState>()(
       setTempUnit: (tempUnit) => set({ tempUnit }),
       calendarSource: 'google',
       setCalendarSource: (calendarSource) => set({ calendarSource }),
-      moneyMode: false,
-      setMoneyMode: (moneyMode) => set({ moneyMode }),
       liveActivity: true,
       setLiveActivity: (liveActivity) => set({ liveActivity }),
       healthSource: 'off',

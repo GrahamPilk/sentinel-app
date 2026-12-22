@@ -2,7 +2,9 @@ import { useMutation } from '@tanstack/react-query';
 import { ResponseType, useAuthRequest } from 'expo-auth-session';
 import { useEffect } from 'react';
 
-import { googleClientId, googleDiscovery, googleRedirectUri } from './oauth';
+import { useSession } from '@/lib/auth';
+
+import { googleClientId, googleDiscovery, googleLoginHint, googleRedirectUri } from './oauth';
 import type { GoogleGrant } from './tokens';
 
 /**
@@ -17,6 +19,8 @@ export function useGoogleAuth(grant: GoogleGrant, scopes: string[], onConnected:
     onSuccess: onConnected,
   });
   const { mutate } = finish;
+  // Go straight to the Google account you signed in to Sentinel with.
+  const hint = googleLoginHint(useSession().session?.user);
   const [request, response, prompt] = useAuthRequest(
     {
       clientId: googleClientId || 'unset',
@@ -24,7 +28,11 @@ export function useGoogleAuth(grant: GoogleGrant, scopes: string[], onConnected:
       redirectUri: googleRedirectUri(googleClientId || 'unset'),
       responseType: ResponseType.Code,
       usePKCE: true,
-      extraParams: { access_type: 'offline', prompt: 'consent' },
+      extraParams: {
+        access_type: 'offline',
+        prompt: 'consent',
+        ...(hint ? { login_hint: hint } : {}),
+      },
     },
     googleDiscovery,
   );
@@ -44,6 +52,8 @@ export function useGoogleAuth(grant: GoogleGrant, scopes: string[], onConnected:
 
   return {
     configured: googleClientId !== '',
+    /** The account Google will open with, if we know it. */
+    account: hint,
     ready: request !== null,
     busy: finish.isPending,
     error,

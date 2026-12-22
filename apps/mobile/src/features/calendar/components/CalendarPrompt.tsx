@@ -34,7 +34,11 @@ function GooglePrompt({ compact }: { compact?: boolean }) {
       title="Connect Google Calendar"
       body={
         google.error ??
-        (compact ? undefined : 'Read-only. Events go straight from Google to this phone.')
+        (compact
+          ? undefined
+          : google.account
+            ? `Uses ${google.account}, the account you signed in with. Read-only: events go straight from Google to this phone.`
+            : 'Read-only. Events go straight from Google to this phone.')
       }
       action={
         <Button

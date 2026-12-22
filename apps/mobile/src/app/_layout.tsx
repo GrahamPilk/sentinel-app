@@ -1,9 +1,9 @@
-import { ThemeProvider as NavigationThemeProvider, DarkTheme, router, Stack } from 'expo-router';
+import { ThemeProvider as NavigationThemeProvider, DarkTheme, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
-import { CheckButton, colors, useSentinelFonts } from '@/design-system';
+import { colors, useSentinelFonts } from '@/design-system';
 import { SessionProvider, useSession } from '@/lib/auth';
 import { QueryProvider } from '@/lib/query';
 
@@ -35,19 +35,13 @@ export default function RootLayout() {
   );
 }
 
-function DoneButton() {
-  return <CheckButton label="Done" onPress={() => router.back()} />;
-}
-
-/** Pop-out views: an iOS sheet you swipe down, with a checkmark top right. */
+/**
+ * Pop-out views: an iOS sheet you swipe down. The screen draws its own checkmark beside its
+ * title (lib/navigation asSheet), so there's no system header and no blank band above it.
+ */
 const sheet = {
   presentation: 'modal',
-  headerShown: true,
-  title: '',
-  headerShadowVisible: false,
-  headerStyle: { backgroundColor: colors.bg },
-  headerTintColor: colors.fg,
-  headerRight: () => <DoneButton />,
+  headerShown: false,
   contentStyle: { backgroundColor: colors.bg },
 } as const;
 
@@ -74,6 +68,7 @@ function Navigation() {
           <Stack.Screen name="brief" options={sheet} />
           <Stack.Screen name="siri" options={sheet} />
           <Stack.Screen name="approvals" options={sheet} />
+          <Stack.Screen name="report-bug" options={sheet} />
           <Stack.Screen
             name="nyx/[id]"
             options={{

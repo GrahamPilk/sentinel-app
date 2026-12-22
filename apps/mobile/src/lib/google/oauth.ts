@@ -23,3 +23,23 @@ export type GoogleTokens = { accessToken: string; refreshToken: string | null; e
 export function needsRefresh(tokens: GoogleTokens, now = Date.now()): boolean {
   return tokens.expiresAt - 60_000 <= now;
 }
+
+type HintUser = {
+  email?: string | null;
+  app_metadata?: { provider?: string; providers?: unknown };
+} | null;
+
+/**
+ * The Google account to suggest when linking a Google service: the one you signed in to
+ * Sentinel with. Google pre-selects it (you still approve the scope once; Google can't share
+ * calendar access without that tap). Null when you didn't sign in with Google.
+ */
+export function googleLoginHint(user: HintUser | undefined): string | null {
+  const email = user?.email?.trim();
+  if (!email) return null;
+  const meta = user?.app_metadata;
+  const providers = Array.isArray(meta?.providers) ? (meta.providers as unknown[]) : [];
+  const viaGoogle = meta?.provider === 'google' || providers.includes('google');
+  const gmail = /@(gmail|googlemail)\.com$/i.test(email);
+  return viaGoogle || gmail ? email : null;
+}

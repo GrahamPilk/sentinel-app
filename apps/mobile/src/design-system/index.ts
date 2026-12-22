@@ -2,6 +2,7 @@ export { Badge, type BadgeTone } from './components/Badge';
 export { Button, type ButtonVariant } from './components/Button';
 export { Card } from './components/Card';
 export { CheckButton } from './components/CheckButton';
+export { DoneCheck, SheetContext, useSheetDone } from './components/SheetDone';
 export { EmptyState } from './components/EmptyState';
 export { Icon, type IconName } from './components/Icon';
 export { ListRow } from './components/ListRow';

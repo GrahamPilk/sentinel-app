@@ -5,6 +5,7 @@ import {
   Button,
   Card,
   colors,
+  DoneCheck,
   EmptyState,
   gutter,
   SegmentedControl,
@@ -12,6 +13,7 @@ import {
   StatRow,
   StatTile,
   Text,
+  useSheetDone,
 } from '@/design-system';
 
 import { HabitHeatmap } from '../components/HabitHeatmap';
@@ -30,6 +32,7 @@ const choices = [
 export function HabitDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const habit = useHabitsStore((s) => s.habits.find((h) => h.id === id));
+  const done = useSheetDone();
   const setAuto = useHabitsStore((s) => s.setAuto);
 
   if (!habit) return <EmptyState title="That habit is gone" body="Deleted, or never was." />;
@@ -37,13 +40,16 @@ export function HabitDetailScreen() {
 
   return (
     <ScrollView style={styles.page} contentContainerStyle={styles.content}>
-      <View style={styles.titles}>
-        <Text variant="label" tone="secondary">
-          Habit
-        </Text>
-        <Text variant="title" accessibilityRole="header">
-          {habit.name}
-        </Text>
+      <View style={styles.titleRow}>
+        <View style={styles.titles}>
+          <Text variant="label" tone="secondary">
+            Habit
+          </Text>
+          <Text variant="title" accessibilityRole="header">
+            {habit.name}
+          </Text>
+        </View>
+        {done ? <DoneCheck onPress={done} /> : null}
       </View>
       <StatRow>
         <StatTile label="Streak" value={String(streak(habit))} hint="days" emphasis />
@@ -81,5 +87,6 @@ export function HabitDetailScreen() {
 const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: colors.bg },
   content: { padding: gutter, gap: spacing.lg, paddingBottom: spacing.xxl * 2 },
-  titles: { gap: spacing.xs },
+  titleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  titles: { flex: 1, gap: spacing.xs },
 });

@@ -32,7 +32,7 @@ export type WidgetInfo = {
   /** Sizes it can take, smallest first. */
   sizes: readonly WidgetSize[];
   product?: 'code' | 'lift' | 'peppers';
-  /** Only offered while Money mode is on in Settings. */
+  /** Money mode: parked until it comes back, so never offered and dropped from saved layouts. */
   moneyMode?: boolean;
 };
 
@@ -150,7 +150,7 @@ export function normalizeHome(items: readonly HomeItem[]): HomeItem[] {
   const seen = new Set<WidgetKind>();
   return items.flatMap((item) => {
     const info = WIDGET_BY_KIND.get(item.kind);
-    if (!info || seen.has(item.kind)) return [];
+    if (!info || info.moneyMode || seen.has(item.kind)) return [];
     seen.add(item.kind);
     const size = info.sizes.includes(item.size) ? item.size : info.sizes[0]!;
     return [{ id: item.kind, kind: item.kind, size }];
