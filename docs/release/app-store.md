@@ -42,6 +42,12 @@ Data linked to the user, used for App Functionality only, no tracking:
 | Health & Fitness     | Workout times and names from Talos; Peppers entry kinds |
 | User Content         | Nyx notes and conversations synced from Sentinel Code   |
 
+If someone adds their own ElevenLabs key, the words Nyx says go to ElevenLabs under their account, straight from the phone. The privacy policy must say so.
+
+The natural voice (Kokoro) runs on the iPhone. Its files come from Hugging Face, which sees the phone's IP address like any website does; what Nyx says is not sent anywhere to be spoken. The speech engine can report downloads to its maker, and the app turns that off, so Xcode's privacy report lists "Product Interaction" for `react-native-executorch` although nothing is collected.
+
+Minimum version: iOS 17.
+
 No ads, no analytics SDKs, no crash reporting in v1.
 
 ## App Review notes

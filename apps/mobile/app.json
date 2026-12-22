@@ -15,6 +15,7 @@
     },
     "ios": {
       "bundleIdentifier": "com.grahampilk.sentinel",
+      "deploymentTarget": "17.0",
       "supportsTablet": false,
       "usesAppleSignIn": true,
       "config": {
@@ -66,6 +67,20 @@
         {
           "microphonePermission": "Sentinel uses the microphone when you talk to Nyx.",
           "speechRecognitionPermission": "Sentinel turns what you say to Nyx into text on your iPhone."
+        }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Sentinel uses the microphone when you talk to Nyx.",
+          "enableBackgroundPlayback": false
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Sentinel uses the camera only to scan the voice code Sentinel Code shows on your computer.",
+          "microphonePermission": "Sentinel uses the microphone when you talk to Nyx."
         }
       ],
       "expo-secure-store",

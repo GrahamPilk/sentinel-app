@@ -1,4 +1,3 @@
-import * as Speech from 'expo-speech';
 import { router } from 'expo-router';
 import { useEffect, useRef } from 'react';
 import {
@@ -23,6 +22,7 @@ import {
 } from '@/design-system';
 
 import { useNyxIsland } from '@/features/island';
+import { speak, stopSpeaking, useVoiceStore } from '@/features/voice';
 
 import { Composer } from '../components/Composer';
 import { MessageBubble } from '../components/MessageBubble';
@@ -74,13 +74,14 @@ function ChatMode() {
   const { signals } = useTodaySignals();
   const list = useRef<FlatList>(null);
   const reversed = [...messages].reverse();
+  useEffect(() => () => stopSpeaking(), []);
 
   const send = (text: string) =>
     chat.mutate(
       { text, mode: 'chat' },
       {
         onSuccess: (result) => {
-          if (result && speakInChat && !result.failed) Speech.speak(speakable(result.reply));
+          if (result && speakInChat && !result.failed) void speak(speakable(result.reply));
         },
       },
     );
@@ -152,6 +153,7 @@ function VoiceMode({ onUseChat }: { onUseChat: () => void }) {
       return result?.reply ?? null;
     },
   });
+  const ownVoiceProblem = useVoiceStore((s) => s.problem);
   const lastNyx = [...messages].reverse().find((m) => m.role === 'nyx');
   useNyxIsland(
     voice.state,
@@ -215,6 +217,11 @@ function VoiceMode({ onUseChat }: { onUseChat: () => void }) {
             {hint}
           </Text>
         )}
+        {ownVoiceProblem ? (
+          <Text variant="caption" tone="faint" style={styles.center}>
+            {ownVoiceProblem} Using the iPhone’s voice for now.
+          </Text>
+        ) : null}
       </View>
     </View>
   );

@@ -24,7 +24,7 @@ Current state: [STATUS.md](STATUS.md). Decisions: [docs/adr](docs/adr). Shipping
 | Peppers       | Peppers entries today and this week                              | `peppers.rows` (kind and time only)           |
 | Settings      | Account, layout, Nyx, units, help, sign out, delete account      | `public.profiles`, `lift-delete-account`      |
 
-**Nyx** opens as chat or voice. Chat sends the conversation plus plain facts from this phone (time, weather, tasks, habits, calendar, products) to her cloud brain, the `nyx-chat` function in Sentinel_main (source in Sentinel-Code). Voice listens, sends when you pause, reads the answer aloud and listens again; tap the orb to stop or cut in. Voice needs a development or TestFlight build: Expo Go has no speech recognition, so it offers chat there. See [ADR 0004](docs/adr/0004-customizable-home-and-nyx.md).
+**Nyx** opens as chat or voice. Chat sends the conversation plus plain facts from this phone (time, weather, tasks, habits, calendar, products) to her cloud brain, the `nyx-chat` function in Sentinel_main (source in Sentinel-Code). Voice listens, sends when you pause, reads the answer aloud and listens again; tap the orb to stop or cut in. Voice needs a development or TestFlight build: Expo Go has no speech recognition, so it offers chat there. She speaks with the iPhone's voice, with Kokoro (free and open source, a 360 MB download that then runs on the iPhone itself), or with a voice from your own ElevenLabs account (the key stays in the iPhone's keychain and can be scanned from Sentinel Code). Pick one in Settings > Nyx > Nyx's voice. See [ADR 0004](docs/adr/0004-customizable-home-and-nyx.md), [ADR 0007](docs/adr/0007-own-elevenlabs-voice.md) and [ADR 0008](docs/adr/0008-natural-voice-on-the-phone.md).
 
 The app only reads product data, and row level security limits every read to the user's own rows.
 
@@ -58,7 +58,7 @@ Run from the repo root.
 ```
 apps/mobile/              Expo app (Expo Router, TypeScript strict)
   src/app/                Routes only. Each file re-exports a screen from a feature.
-  src/features/           One folder per feature: auth, home, tabs, nyx, tasks, habits, calendar, weather, preferences, code, lift, peppers, account
+  src/features/           One folder per feature: auth, home, tabs, nyx, voice, tasks, habits, calendar, weather, preferences, code, lift, peppers, account
   src/design-system/      Brand tokens and shared UI. The only place raw hex is allowed (tokens/colors.ts).
   src/lib/                Plumbing with no UI: Supabase client, session, React Query, time, links, testing
 docs/adr/                 Decisions

@@ -9,10 +9,11 @@ import { usePreferences } from '@/features/preferences';
 import { useDockStore } from '@/features/tabs';
 import { useTasksStore } from '@/features/tasks';
 import { useUndoStore } from '@/features/undo';
+import { forgetVoice } from '@/features/voice';
 
 /**
  * Wipes everything this phone keeps for the signed-in person: the Google Calendar link (revoked
- * at Google and removed from the keychain), Nyx's chat, tasks, habits, goals, the Today layout,
+ * at Google and removed from the keychain), the ElevenLabs key and voice, Nyx's chat, tasks, habits, goals, the Today layout,
  * the dock, preferences, the morning brief's notification and any pending Undo (which would
  * otherwise put the last person's task back). Runs on sign-out and account deletion, so whoever signs in next on
  * this phone starts clean and can't see or use the last person's data.
@@ -28,6 +29,11 @@ export async function forgetLocalData(): Promise<void> {
   reset(useHomeStore);
   reset(useDockStore);
   reset(usePreferences);
+  try {
+    await forgetVoice();
+  } catch {
+    // The keychain didn't answer. The voice is off either way, and the rest still has to go.
+  }
   try {
     await disconnectGoogle();
   } catch {

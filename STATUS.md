@@ -4,7 +4,7 @@ phase: 4, native pass
 state: building
 next: Graham makes one new EAS dev build and tests the native pass
 blocked_on: none
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 ## Shipped
@@ -26,6 +26,9 @@ updated: 2026-12-21
 - Break-it checks A3, A4, A5, A7, A9, A10 automated (docs/testing/break-it.md). New: Undo after deleting a task or habit or removing a widget. Fixed: weekly recap, Your day, Lift week streak and Peppers' week were off by a day around daylight-saving changes; sign-out now also cancels the brief and drops a pending Undo
 
 - Graham's Dec 21 list: clearer remove button in edit mode; Money mode parked (out of Settings, catalogs and saved layouts); Report a bug sheet (Settings > Help, writes public.bug_reports, Sentinel-Code ADR 0049, migration waiting on Graham's OK); Google Calendar/Health linking opens the Google account you signed in with; sheets show one clean checkmark beside the title (no system header)
+
+- Nyx's natural voice (ADR 0008): Kokoro runs on the iPhone itself, free and offline, after a 360 MB download from Settings > Nyx > Nyx's voice. Same EAS dev build as the ElevenLabs voice. The app now needs iOS 17. Speed and memory on a real iPhone are untested
+- Nyx's voice (ADR 0007): your own ElevenLabs key, voice and model in Settings > Nyx, scanned from Sentinel Code by QR code or typed; used in talk mode, chat read-aloud and the morning brief, with the iPhone's voice as the fallback. Needs a new EAS dev build (expo-audio, expo-camera) and the Sentinel-Code side (its ADR 0051)
 
 ## Not started
 

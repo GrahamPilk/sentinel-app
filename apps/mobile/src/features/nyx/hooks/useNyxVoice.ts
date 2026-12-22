@@ -1,7 +1,8 @@
 import { requireOptionalNativeModule } from 'expo';
-import * as Speech from 'expo-speech';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSharedValue } from 'react-native-reanimated';
+
+import { speak, speakerFree, stopSpeaking, warmUpVoice } from '@/features/voice';
 
 import type { OrbState } from '../components/NyxOrb';
 import { speakable } from '../logic/conversation';
@@ -49,12 +50,15 @@ export function useNyxVoice({ onUtterance, handsFree }: Options) {
   const recognition = useRef(module);
   const transcript = useRef('');
   const active = useRef(false);
+  /** Counts up when listening is asked for or called off, so a late start knows it's unwanted. */
+  const ask = useRef(0);
   const live = useRef({ onUtterance, handsFree });
   useEffect(() => {
     live.current = { onUtterance, handsFree };
   });
 
   const listen = useCallback(async () => {
+    const mine = ++ask.current;
     const module = recognition.current;
     if (!module) {
       setProblem('needs_build');
@@ -69,6 +73,9 @@ export function useNyxVoice({ onUtterance, handsFree }: Options) {
       setProblem('no_permission');
       return;
     }
+    await speakerFree();
+    if (ask.current !== mine) return;
+    warmUpVoice();
     setProblem(null);
     transcript.current = '';
     setHeard('');
@@ -84,28 +91,13 @@ export function useNyxVoice({ onUtterance, handsFree }: Options) {
   }, []);
 
   const stop = useCallback(() => {
+    ask.current++;
     active.current = false;
     recognition.current?.abort();
-    void Speech.stop();
+    stopSpeaking();
     level.set(0);
     setState('idle');
   }, [level]);
-
-  const speak = useCallback(
-    (text: string) =>
-      new Promise<void>((resolve) => {
-        setState('speaking');
-        Speech.speak(speakable(text), {
-          language: LOCALE,
-          rate: 1.02,
-          pitch: 1.05,
-          onDone: resolve,
-          onStopped: resolve,
-          onError: () => resolve(),
-        });
-      }),
-    [],
-  );
 
   useEffect(() => {
     const module = recognition.current;
@@ -136,7 +128,10 @@ export function useNyxVoice({ onUtterance, handsFree }: Options) {
         void (async () => {
           const reply = await live.current.onUtterance(said);
           if (!active.current) return;
-          if (reply) await speak(reply);
+          if (reply) {
+            setState('speaking');
+            await speak(speakable(reply), { thenListen: live.current.handsFree });
+          }
           if (!active.current) return;
           if (live.current.handsFree) void listen();
           else {
@@ -148,17 +143,19 @@ export function useNyxVoice({ onUtterance, handsFree }: Options) {
     ];
     return () => {
       subs.forEach((s) => s.remove());
+      // eslint-disable-next-line react-hooks/exhaustive-deps -- a counter, not a node
+      ask.current++;
       active.current = false;
       module.abort();
-      void Speech.stop();
+      stopSpeaking();
     };
-  }, [level, listen, speak]);
+  }, [level, listen]);
 
   /** The orb's single button: start, interrupt, or stop. */
   const tap = useCallback(() => {
     if (state === 'idle') void listen();
     else if (state === 'speaking') {
-      void Speech.stop();
+      stopSpeaking({ thenListen: true });
       void listen();
     } else if (state === 'listening') {
       // Stop listening now and send what was heard.
@@ -166,5 +163,5 @@ export function useNyxVoice({ onUtterance, handsFree }: Options) {
     } else stop();
   }, [state, listen, stop]);
 
-  return { state, heard, level, problem, tap, stop, speak };
+  return { state, heard, level, problem, tap, stop };
 }
