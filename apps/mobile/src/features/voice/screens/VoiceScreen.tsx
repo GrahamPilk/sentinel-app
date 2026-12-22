@@ -28,7 +28,11 @@ import { isVoiceId, MODELS } from '../logic/elevenLabs';
 import type { VoiceCode } from '../logic/voiceCode';
 import { useVoiceStore } from '../store/voiceStore';
 
-const Chosen = () => <Icon name="checkmark" size={16} color={colors.fg} />;
+const Chosen = () => (
+  <View accessibilityLabel="Selected">
+    <Icon name="checkmark" size={16} color={colors.fg} />
+  </View>
+);
 
 /** Nyx's voice: the iPhone's own, or one from the person's ElevenLabs account. */
 export function VoiceScreen() {
