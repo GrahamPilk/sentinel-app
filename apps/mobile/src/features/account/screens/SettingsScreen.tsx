@@ -38,7 +38,7 @@ import {
   type TempUnit,
 } from '@/features/preferences';
 import { useDockStore } from '@/features/tabs';
-import { useHasVoiceKey, useVoiceStore } from '@/features/voice';
+import { useVoiceLabel } from '@/features/voice';
 import { useSession } from '@/lib/auth';
 
 import { useDeleteAccount, useDisplayName, useSignOut } from '../hooks/useAccount';
@@ -62,8 +62,7 @@ export function SettingsScreen() {
   const setSpeakInChat = useNyxStore((s) => s.setSpeakInChat);
   const clearNyx = useNyxStore((s) => s.clear);
   const messageCount = useNyxStore((s) => s.messages.length);
-  const voice = useVoiceStore();
-  const ownVoice = useHasVoiceKey().data === true && voice.on;
+  const voiceLabel = useVoiceLabel();
 
   const brief = usePreferences((s) => s.brief);
   const liveActivity = usePreferences((s) => s.liveActivity);
@@ -178,11 +177,7 @@ export function SettingsScreen() {
         />
         <ListRow
           title="Nyx’s voice"
-          subtitle={
-            ownVoice
-              ? (voice.problem ?? `ElevenLabs: ${voice.voiceName || voice.voiceId}`)
-              : 'The iPhone’s voice. Tap to use your ElevenLabs one'
-          }
+          subtitle={voiceLabel}
           onPress={() => router.push('/nyx-voice')}
         />
         <ListRow

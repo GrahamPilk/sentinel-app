@@ -1,3 +1,5 @@
+import { VoiceProblem } from './problem';
+
 export type VoiceModel = { value: string; label: string; detail: string };
 
 /** The same four Sentinel Code offers, best for talking first. */
@@ -43,14 +45,10 @@ const SAYS = {
 } as const;
 export type Refusal = keyof typeof SAYS;
 
-export class VoiceError extends Error {
+export class VoiceError extends VoiceProblem {
   constructor(readonly why: Refusal) {
-    super(SAYS[why]);
+    super(SAYS[why], why !== 'busy' && why !== 'offline');
     this.name = 'VoiceError';
-  }
-  /** Asking again won't help until something changes. */
-  get lasting(): boolean {
-    return this.why !== 'busy' && this.why !== 'offline';
   }
 }
 

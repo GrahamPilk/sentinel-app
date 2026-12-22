@@ -2,6 +2,7 @@ import { toClips } from '../logic/clips';
 import { isModel, refusal, toVoices, VoiceError } from '../logic/elevenLabs';
 import { readVoiceCode } from '../logic/voiceCode';
 import { voiceCodeText as code } from '../logic/voiceCode.fixture';
+import { toWav } from '../logic/wav';
 
 const KEY = 'not_a_real_key_0123456789';
 const NOW = 1_800_000_000_000;
@@ -100,5 +101,17 @@ describe('ElevenLabs answers', () => {
   it('only takes model names that can’t reach outside their field', () => {
     expect(isModel('eleven_v4')).toBe(true);
     expect(isModel('../v4')).toBe(false);
+  });
+});
+
+describe('toWav', () => {
+  it('is a 16-bit file of the right length, and never wraps a loud sample around', () => {
+    const wav = toWav([new Float32Array([0, 2]), new Float32Array([-2])], 24_000);
+    const read = new DataView(wav.buffer);
+    expect(String.fromCharCode(...wav.slice(0, 16))).toMatch(/^RIFF.{4}WAVEfmt $/s);
+    expect(read.getUint32(4, true)).toBe(wav.length - 8);
+    expect(read.getUint32(24, true)).toBe(24_000);
+    expect(read.getUint32(40, true)).toBe(6);
+    expect([44, 46, 48].map((at) => read.getInt16(at, true))).toEqual([0, 32767, -32767]);
   });
 });

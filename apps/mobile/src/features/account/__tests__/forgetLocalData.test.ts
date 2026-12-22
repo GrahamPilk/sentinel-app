@@ -20,7 +20,9 @@ describe('forgetLocalData', () => {
   it('clears local data and unlinks Google so the next person starts clean', async () => {
     useTasksStore.getState().add('Private task');
     useHabitsStore.getState().add('Private habit');
-    useVoiceStore.getState().set({ on: true, voiceId: 'madeUpVoiceAda1', voiceName: 'Ada' });
+    useVoiceStore
+      .getState()
+      .set({ source: 'elevenlabs', voiceId: 'madeUpVoiceAda1', voiceName: 'Ada' });
     expect(useTasksStore.getState().tasks).toHaveLength(1);
 
     await forgetLocalData();
@@ -28,7 +30,7 @@ describe('forgetLocalData', () => {
     expect(useTasksStore.getState().tasks).toHaveLength(0);
     expect(useHabitsStore.getState().habits).toHaveLength(0);
     expect(useNyxStore.getState().messages).toHaveLength(0);
-    expect(useVoiceStore.getState()).toMatchObject({ on: false, voiceId: '', voiceName: '' });
+    expect(useVoiceStore.getState()).toMatchObject({ source: 'phone', voiceId: '', voiceName: '' });
     expect(mockDeleted).toContain('sentinel.elevenlabs');
     expect(mockDisconnect).toHaveBeenCalledTimes(1);
   });

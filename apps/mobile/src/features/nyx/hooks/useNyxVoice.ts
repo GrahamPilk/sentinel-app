@@ -2,7 +2,7 @@ import { requireOptionalNativeModule } from 'expo';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSharedValue } from 'react-native-reanimated';
 
-import { speak, speakerFree, stopSpeaking } from '@/features/voice';
+import { speak, speakerFree, stopSpeaking, warmUpVoice } from '@/features/voice';
 
 import type { OrbState } from '../components/NyxOrb';
 import { speakable } from '../logic/conversation';
@@ -75,6 +75,7 @@ export function useNyxVoice({ onUtterance, handsFree }: Options) {
     }
     await speakerFree();
     if (ask.current !== mine) return;
+    warmUpVoice();
     setProblem(null);
     transcript.current = '';
     setHeard('');

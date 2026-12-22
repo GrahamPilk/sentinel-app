@@ -34,7 +34,10 @@ afterEach(() => closePlayer());
 describe('clip player', () => {
   it('plays a clip to its end and leaves no file behind', async () => {
     await open();
-    const done = playClip(new Uint8Array([1, 2]), new AbortController().signal);
+    const done = playClip(
+      { data: new Uint8Array([1, 2]), type: 'mp3' },
+      new AbortController().signal,
+    );
     await until(() => player.play.mock.calls.length > 0);
     expect(clips()).toHaveLength(1);
     tell({ playing: true });
@@ -45,7 +48,7 @@ describe('clip player', () => {
 
   it('says so when a clip won’t play', async () => {
     await open();
-    const done = playClip(new Uint8Array([1]), new AbortController().signal);
+    const done = playClip({ data: new Uint8Array([1]), type: 'mp3' }, new AbortController().signal);
     await until(() => player.play.mock.calls.length > 0);
     tell({ error: 'bad data' });
     await expect(done).rejects.toThrow('would not play');
@@ -55,7 +58,7 @@ describe('clip player', () => {
   it('ends at once when stopped', async () => {
     await open();
     const stop = new AbortController();
-    const done = playClip(new Uint8Array([1]), stop.signal);
+    const done = playClip({ data: new Uint8Array([1]), type: 'mp3' }, stop.signal);
     await until(() => player.play.mock.calls.length > 0);
     stop.abort();
     await expect(done).resolves.toBeUndefined();

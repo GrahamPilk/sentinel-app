@@ -15,6 +15,7 @@
     },
     "ios": {
       "bundleIdentifier": "com.grahampilk.sentinel",
+      "deploymentTarget": "17.0",
       "supportsTablet": false,
       "usesAppleSignIn": true,
       "config": {

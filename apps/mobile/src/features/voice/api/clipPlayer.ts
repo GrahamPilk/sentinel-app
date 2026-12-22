@@ -54,12 +54,14 @@ export function closePlayer(): void {
   if (left.exists) left.delete();
 }
 
-/** Plays one MP3 to its end. Rejects when it won't play; resolves at once when stopped. */
-export async function playClip(mp3: Uint8Array, signal: AbortSignal): Promise<void> {
+export type Clip = { data: Uint8Array; type: 'mp3' | 'wav' };
+
+/** Plays one clip to its end. Rejects when it won't play; resolves at once when stopped. */
+export async function playClip({ data, type }: Clip, signal: AbortSignal): Promise<void> {
   const dir = folder();
   if (!dir.exists) dir.create({ intermediates: true, idempotent: true });
-  const file = new File(dir, `${randomUUID()}.mp3`);
-  await file.write(mp3);
+  const file = new File(dir, `${randomUUID()}.${type}`);
+  await file.write(data);
   const p = player;
   try {
     if (!p || signal.aborted) return;

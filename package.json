@@ -28,6 +28,15 @@
     "prettier": "^3.10.2",
     "typescript": "^6.0.3"
   },
+  "react-native-executorch": {
+    "backends": [
+      "coreml",
+      "xnnpack"
+    ],
+    "libs": [
+      "phonemis"
+    ]
+  },
   "overrides": {
     "react": "19.3.0",
     "react-dom": "19.3.0",

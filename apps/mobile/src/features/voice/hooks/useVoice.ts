@@ -1,10 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useEffect } from 'react';
 
 import { fetchVoices } from '../api/elevenLabsApi';
+import { cancelNatural, lookForNatural } from '../api/naturalDownload';
 import { stopSpeaking } from '../api/speak';
 import { deleteVoiceKey, readVoiceKey, writeVoiceKey } from '../api/voiceKey';
 import { isApiKey, VoiceError } from '../logic/elevenLabs';
+import { NATURAL_VOICES } from '../logic/naturalVoices';
 import type { VoiceCode } from '../logic/voiceCode';
+import { useNaturalStore } from '../store/naturalStore';
 import { useVoiceStore } from '../store/voiceStore';
 
 /** Whether a key is saved. The key itself never enters the query cache. */
@@ -62,7 +66,7 @@ export function useApplyVoiceCode() {
       await writeVoiceKey(key);
       const { set, retry } = useVoiceStore.getState();
       // A code without a voice still brings the key; a voice picked here before stays.
-      if (voiceId) set({ on: true, voiceId, voiceName, model });
+      if (voiceId) set({ source: 'elevenlabs', voiceId, voiceName, model });
       else retry();
     },
     onSuccess: () => client.invalidateQueries({ queryKey: ['voice'] }),
@@ -71,21 +75,52 @@ export function useApplyVoiceCode() {
   });
 }
 
-/** Forgets the key and the voice on this phone. Also runs on sign-out. */
+/**
+ * Forgets the key and every voice choice on this phone. Runs on sign-out. A downloaded natural
+ * voice stays: it's the same for everyone, and big.
+ */
 export async function forgetVoice(): Promise<void> {
   stopSpeaking();
+  cancelNatural();
   useVoiceStore.setState(useVoiceStore.getInitialState(), true);
   await deleteVoiceKey();
 }
 
+/** Forgets the ElevenLabs key and voice, and goes back to the iPhone's if Nyx was using them. */
 export function useRemoveVoiceKey() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: forgetVoice,
+    mutationFn: async () => {
+      stopSpeaking();
+      const { source, set } = useVoiceStore.getState();
+      const { voiceId, voiceName, model } = useVoiceStore.getInitialState();
+      set({ source: source === 'elevenlabs' ? 'phone' : source, voiceId, voiceName, model });
+      await deleteVoiceKey();
+    },
     onSuccess: () => {
       client.removeQueries({ queryKey: ['voice', 'voices'] });
       return client.invalidateQueries({ queryKey: ['voice', 'hasKey'] });
     },
     networkMode: 'always',
   });
+}
+
+/** Where the natural voice is at on this phone. */
+export function useNatural() {
+  useEffect(lookForNatural, []);
+  return useNaturalStore();
+}
+
+/** The voice Nyx has now, in one line for Settings. */
+export function useVoiceLabel(): string {
+  const { source, natural, voiceId, voiceName, problem } = useVoiceStore();
+  const hasKey = useHasVoiceKey().data === true;
+  const { installed } = useNatural();
+  if (source === 'elevenlabs' && hasKey && voiceId) {
+    return problem ?? `ElevenLabs: ${voiceName || voiceId}`;
+  }
+  if (source === 'natural' && installed) {
+    return problem ?? `Natural: ${NATURAL_VOICES.find((v) => v.value === natural)?.label}`;
+  }
+  return 'The iPhone’s voice. Tap to change it';
 }
